@@ -229,6 +229,18 @@ body {
 .word-card .phonetic { font-size: 14px; color: var(--text2); margin-bottom: 8px; }
 .word-card .meaning { font-size: 16px; }
 .word-card .example { font-size: 12px; color: var(--text2); margin-top: 10px; font-style: italic; }
+/* ===== English & Korean Enhanced ===== */
+.word-card .sentence { font-size: 13px; color: var(--text); margin-top: 8px; padding: 8px 12px; background: rgba(255,255,255,0.5); border-radius: 10px; line-height: 1.5; }
+.word-card .level-badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 10px; background: var(--pink4); color: white; margin-bottom: 8px; }
+.level-tabs { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+.level-tab { flex-shrink: 0; padding: 6px 12px; border-radius: 14px; font-size: 11px; font-weight: 600; border: 1px solid var(--border); background: var(--card); color: var(--text2); cursor: pointer; white-space: nowrap; transition: all 0.2s; }
+.level-tab.active { background: var(--pink4); color: white; border-color: var(--pink4); }
+.level-tab .count { font-size: 10px; opacity: 0.7; }
+.dictation-input { width: 100%; padding: 14px; font-size: 18px; text-align: center; letter-spacing: 2px; background: var(--card2); border: 2px solid var(--border); border-radius: 14px; color: var(--text); font-family: inherit; }
+.dictation-input:focus { border-color: var(--pink4); outline: none; }
+.dictation-result { text-align: center; padding: 8px; border-radius: 10px; margin: 8px 0; font-size: 14px; font-weight: 600; }
+.dictation-result.correct { background: var(--green-bg); color: var(--green); }
+.dictation-result.wrong { background: #ffebee; color: #e53935; }
 
 /* ===== Modal ===== */
 .modal-overlay {
@@ -289,6 +301,7 @@ body {
   <div class="nav-item" data-page="copper" title="铜板管理">🪙</div>
   <div class="nav-item" data-page="study" title="学习">📚</div>
   <div class="nav-item" data-page="english" title="英语学习">🔤</div>
+  <div class="nav-item" data-page="korean" title="韩语学习">🇰🇷</div>
   <div class="nav-item" data-page="account" title="记账">💰</div>
 </aside>
 
@@ -399,15 +412,32 @@ body {
 
 <!-- ===== English ===== -->
 <div class="page" id="page-english">
-  <div class="time" style="font-size:22px;font-weight:700;color:var(--pink5);margin-bottom:12px;">🔤 英语学习</div>
+  <div class="time" style="font-size:22px;font-weight:700;color:var(--pink5);margin-bottom:6px;">🔤 英语学习</div>
+  <div class="level-tabs" id="enLevelTabs"></div>
   <div class="word-card" id="wordCard"></div>
-  <div style="display:flex;gap:8px;margin-bottom:16px;">
-    <button class="checkin-btn" style="flex:1;" onclick="nextWord()">下一个</button>
-    <button class="checkin-btn" style="flex:1;background:var(--green);" onclick="markLearned()">已掌握 ✓</button>
-    <button class="checkin-btn" style="flex:1;background:var(--blue);" onclick="speakWord()">🔊 朗读</button>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;">
+    <button class="checkin-btn" style="background:var(--pink5);" onclick="nextWord()">▶ 下一个</button>
+    <button class="checkin-btn" style="background:var(--green);" onclick="markLearned()">✓ 已掌握</button>
+    <button class="checkin-btn" style="background:var(--blue);" onclick="speakWord()">🔊 听我读</button>
+    <button class="checkin-btn" style="background:var(--purple);" onclick="startDictation()">✍️ 默写</button>
   </div>
   <div class="section-title">已学单词 <span id="learnedCount" style="font-size:12px;color:var(--text2);">0</span></div>
   <div id="learnedList" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+</div>
+
+<!-- ===== Korean ===== -->
+<div class="page" id="page-korean">
+  <div class="time" style="font-size:22px;font-weight:700;color:var(--pink5);margin-bottom:6px;">🇰🇷 韩语学习</div>
+  <div class="level-tabs" id="koLevelTabs"></div>
+  <div class="word-card" id="koWordCard"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;">
+    <button class="checkin-btn" style="background:var(--pink5);" onclick="nextKorean()">▶ 下一个</button>
+    <button class="checkin-btn" style="background:var(--green);" onclick="markKoreanLearned()">✓ 已掌握</button>
+    <button class="checkin-btn" style="background:var(--blue);" onclick="speakKorean()">🔊 听我读</button>
+    <button class="checkin-btn" style="background:var(--purple);" onclick="startKoreanDictation()">✍️ 默写</button>
+  </div>
+  <div class="section-title">已学单词 <span id="koLearnedCount" style="font-size:12px;color:var(--text2);">0</span></div>
+  <div id="koLearnedList" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
 </div>
 
 <!-- ===== Account ===== -->
@@ -490,6 +520,27 @@ body {
   </div>
 </div>
 
+<div class="modal-overlay" id="dictationModal">
+  <div class="modal">
+    <h3 id="dictationTitle">✍️ 默写测试</h3>
+    <div style="text-align:center;padding:12px 0;">
+      <button class="checkin-btn" style="background:var(--blue);font-size:18px;padding:14px 28px;margin-bottom:8px;" onclick="playDictationAudio()">🔊 点击听发音</button>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:8px;" id="dictationHint">点击上方按钮播放单词发音</div>
+      <div id="dictationResult" style="display:none;"></div>
+    </div>
+    <div class="field">
+      <label>请拼写出你听到的单词</label>
+      <input type="text" class="dictation-input" id="dictationInput" placeholder="输入你听到的单词..." autocomplete="off" autocapitalize="off">
+    </div>
+    <div class="actions">
+      <button class="btn-cancel" onclick="closeDictation()">关闭</button>
+      <button class="btn-save" onclick="checkDictation()">确认</button>
+    </div>
+    <input type="hidden" id="dictationWord">
+    <input type="hidden" id="dictationLang">
+  </div>
+</div>
+
 <script>
 // ===================== Data =====================
 const DB_KEY = 'wb_pink_v1';
@@ -549,6 +600,7 @@ document.querySelectorAll('.nav-item').forEach(item => {
     if (item.dataset.page === 'copper') renderCopper();
     if (item.dataset.page === 'study') renderStudy();
     if (item.dataset.page === 'english') renderEnglish();
+    if (item.dataset.page === 'korean') renderKorean();
     if (item.dataset.page === 'account') renderAccount();
   });
 });
@@ -859,41 +911,589 @@ function toggleStudy(key) { db.studyChecklist[key] = !db.studyChecklist[key]; sa
 function togglePractice(key) { db.practiceChecklist[key] = !db.practiceChecklist[key]; saveDB(); renderStudy(); }
 
 // ===================== English =====================
-const wordList = [
-  {w:'purchase',p:'ˈpɜːrtʃəs',m:'v.购买 n.采购',e:'I need to purchase materials.'},
-  {w:'supplier',p:'səˈplaɪər',m:'n.供应商',e:'Our supplier is reliable.'},
-  {w:'invoice',p:'ˈɪnvɔɪs',m:'n.发票',e:'Send me the invoice.'},
-  {w:'order',p:'ˈɔːrdər',m:'n.订单',e:'I placed an order.'},
-  {w:'payment',p:'ˈpeɪmənt',m:'n.付款',e:'Payment due in 30 days.'},
-  {w:'tax',p:'tæks',m:'n.税',e:'Tax is included.'},
-  {w:'cost',p:'kɔːst',m:'n.成本',e:'The cost is high.'},
-  {w:'export',p:'ˈekspɔːrt',m:'v.出口',e:'We export to Europe.'},
-  {w:'import',p:'ˈɪmpɔːrt',m:'v.进口',e:'They import coffee.'},
-  {w:'refund',p:'ˈriːfʌnd',m:'n.退款',e:'Tax refund processed.'},
-  {w:'factory',p:'ˈfæktəri',m:'n.工厂',e:'He works in a factory.'},
-  {w:'material',p:'məˈtɪriəl',m:'n.材料',e:'Raw materials cost a lot.'},
-  {w:'product',p:'ˈprɑːdʌkt',m:'n.产品',e:'This is our new product.'},
-  {w:'manager',p:'ˈmænɪdʒər',m:'n.经理',e:'Talk to the manager.'},
-  {w:'contract',p:'ˈkɑːntrækt',m:'n.合同',e:'Sign the contract.'},
-  {w:'delivery',p:'dɪˈlɪvəri',m:'n.交货',e:'Delivery on Friday.'},
-  {w:'quality',p:'ˈkwɑːləti',m:'n.质量',e:'Quality is excellent.'},
-  {w:'quantity',p:'ˈkwɑːntəti',m:'n.数量',e:'What quantity?'},
-  {w:'price',p:'praɪs',m:'n.价格',e:'Price is reasonable.'},
-  {w:'discount',p:'ˈdɪskaʊnt',m:'n.折扣',e:'Can I get a discount?'}
+// ===== 英语级别定义 =====
+const EN_LEVELS = [
+  { id: 'basic1', name: '字母与数字', emoji: '🔤' },
+  { id: 'basic2', name: '日常问候', emoji: '👋' },
+  { id: 'basic3', name: '颜色与形状', emoji: '🎨' },
+  { id: 'elem1', name: '家庭与人物', emoji: '👨‍👩‍👧‍👦' },
+  { id: 'elem2', name: '食物与饮料', emoji: '🍔' },
+  { id: 'elem3', name: '时间与日期', emoji: '📅' },
+  { id: 'inter1', name: '工作与商务', emoji: '💼' },
+  { id: 'inter2', name: '旅行与交通', emoji: '✈️' },
+  { id: 'inter3', name: '健康与身体', emoji: '🏃' },
+  { id: 'upper1', name: '情感与观点', emoji: '💭' },
+  { id: 'upper2', name: '科技与媒体', emoji: '💻' },
+  { id: 'adv1', name: '学术词汇', emoji: '📚' },
+  { id: 'adv2', name: '雅思核心', emoji: '🎯' },
 ];
-let wordIdx = 0;
+
+// ===== 英语词汇数据 =====
+const wordList = [
+  // basic1: 字母与数字 (8词)
+  {w:'letter',p:'ˈletər',m:'字母；信件',e:'There are 26 letters in the English alphabet.',level:'basic1'},
+  {w:'alphabet',p:'ˈælfəbet',m:'字母表',e:'Can you say the alphabet from A to Z?',level:'basic1'},
+  {w:'vowel',p:'ˈvaʊəl',m:'元音',e:'The letter A is a vowel.',level:'basic1'},
+  {w:'consonant',p:'ˈkɑːnsənənt',m:'辅音',e:'The letter B is a consonant.',level:'basic1'},
+  {w:'number',p:'ˈnʌmbər',m:'数字；号码',e:'What is your phone number?',level:'basic1'},
+  {w:'zero',p:'ˈzɪroʊ',m:'零',e:'The number zero looks like the letter O.',level:'basic1'},
+  {w:'one',p:'wʌn',m:'一',e:'I have one apple.',level:'basic1'},
+  {w:'first',p:'fɜːrst',m:'第一',e:'She won first place in the competition.',level:'basic1'},
+
+  // basic2: 日常问候 (18词)
+  {w:'hello',p:'həˈloʊ',m:'你好',e:'Hello, how are you today?',level:'basic2'},
+  {w:'hi',p:'haɪ',m:'嗨；你好',e:'Hi, nice to meet you!',level:'basic2'},
+  {w:'goodbye',p:'ˌɡʊdˈbaɪ',m:'再见',e:'Goodbye, see you tomorrow.',level:'basic2'},
+  {w:'bye',p:'baɪ',m:'再见',e:'Bye! Have a great day.',level:'basic2'},
+  {w:'good',p:'ɡʊd',m:'好的',e:'This is a good book.',level:'basic2'},
+  {w:'morning',p:'ˈmɔːrnɪŋ',m:'早上',e:'Good morning, everyone!',level:'basic2'},
+  {w:'afternoon',p:'ˌæftərˈnuːn',m:'下午',e:'Good afternoon, sir.',level:'basic2'},
+  {w:'evening',p:'ˈiːvnɪŋ',m:'傍晚',e:'Good evening, ladies and gentlemen.',level:'basic2'},
+  {w:'night',p:'naɪt',m:'夜晚',e:'Good night, sleep well.',level:'basic2'},
+  {w:'please',p:'pliːz',m:'请',e:'Please sit down.',level:'basic2'},
+  {w:'thank',p:'θæŋk',m:'感谢',e:'Thank you for your help.',level:'basic2'},
+  {w:'sorry',p:'ˈsɑːri',m:'对不起',e:'I am sorry for being late.',level:'basic2'},
+  {w:'excuse',p:'ɪkˈskjuːz',m:'原谅；劳驾',e:'Excuse me, where is the restroom?',level:'basic2'},
+  {w:'yes',p:'jes',m:'是的',e:'Yes, I agree with you.',level:'basic2'},
+  {w:'no',p:'noʊ',m:'不；没有',e:'No, thank you.',level:'basic2'},
+  {w:'okay',p:'oʊˈkeɪ',m:'好的',e:'Okay, let us start the meeting.',level:'basic2'},
+  {w:'welcome',p:'ˈwelkəm',m:'欢迎',e:'Welcome to our school!',level:'basic2'},
+  {w:'name',p:'neɪm',m:'名字',e:'What is your name?',level:'basic2'},
+
+  // basic3: 颜色与形状 (15词)
+  {w:'red',p:'red',m:'红色',e:'The apple is red.',level:'basic3'},
+  {w:'blue',p:'bluː',m:'蓝色',e:'The sky is blue today.',level:'basic3'},
+  {w:'green',p:'ɡriːn',m:'绿色',e:'The leaves are green in spring.',level:'basic3'},
+  {w:'yellow',p:'ˈjeloʊ',m:'黄色',e:'The sun is yellow.',level:'basic3'},
+  {w:'black',p:'blæk',m:'黑色',e:'She has black hair.',level:'basic3'},
+  {w:'white',p:'waɪt',m:'白色',e:'The snow is white.',level:'basic3'},
+  {w:'orange',p:'ˈɔːrɪndʒ',m:'橙色',e:'The pumpkin is orange.',level:'basic3'},
+  {w:'purple',p:'ˈpɜːrpl',m:'紫色',e:'She likes purple flowers.',level:'basic3'},
+  {w:'pink',p:'pɪŋk',m:'粉色',e:'The dress is pink.',level:'basic3'},
+  {w:'brown',p:'braʊn',m:'棕色',e:'The bear is brown.',level:'basic3'},
+  {w:'gray',p:'ɡreɪ',m:'灰色',e:'The wall is gray.',level:'basic3'},
+  {w:'circle',p:'ˈsɜːrkl',m:'圆形',e:'Draw a circle on the paper.',level:'basic3'},
+  {w:'square',p:'skwer',m:'正方形',e:'The box is square.',level:'basic3'},
+  {w:'triangle',p:'ˈtraɪæŋɡl',m:'三角形',e:'A triangle has three sides.',level:'basic3'},
+  {w:'color',p:'ˈkʌlər',m:'颜色',e:'What is your favorite color?',level:'basic3'},
+
+  // elem1: 家庭与人物 (18词)
+  {w:'family',p:'ˈfæməli',m:'家庭',e:'I love my family very much.',level:'elem1'},
+  {w:'father',p:'ˈfɑːðər',m:'父亲',e:'My father is a doctor.',level:'elem1'},
+  {w:'mother',p:'ˈmʌðər',m:'母亲',e:'My mother cooks delicious food.',level:'elem1'},
+  {w:'brother',p:'ˈbrʌðər',m:'兄弟',e:'My brother is taller than me.',level:'elem1'},
+  {w:'sister',p:'ˈsɪstər',m:'姐妹',e:'My sister is studying abroad.',level:'elem1'},
+  {w:'son',p:'sʌn',m:'儿子',e:'Their son is six years old.',level:'elem1'},
+  {w:'daughter',p:'ˈdɔːtər',m:'女儿',e:'She has a daughter and a son.',level:'elem1'},
+  {w:'baby',p:'ˈbeɪbi',m:'婴儿',e:'The baby is sleeping.',level:'elem1'},
+  {w:'friend',p:'frend',m:'朋友',e:'He is my best friend.',level:'elem1'},
+  {w:'man',p:'mæn',m:'男人',e:'That man is wearing a hat.',level:'elem1'},
+  {w:'woman',p:'ˈwʊmən',m:'女人',e:'The woman is reading a book.',level:'elem1'},
+  {w:'child',p:'tʃaɪld',m:'孩子',e:'The child is playing in the park.',level:'elem1'},
+  {w:'children',p:'ˈtʃɪldrən',m:'孩子们',e:'The children are at school.',level:'elem1'},
+  {w:'person',p:'ˈpɜːrsn',m:'人',e:'She is a kind person.',level:'elem1'},
+  {w:'people',p:'ˈpiːpl',m:'人们',e:'Many people came to the party.',level:'elem1'},
+  {w:'boy',p:'bɔɪ',m:'男孩',e:'The boy is playing soccer.',level:'elem1'},
+  {w:'girl',p:'ɡɜːrl',m:'女孩',e:'The girl has long hair.',level:'elem1'},
+  {w:'husband',p:'ˈhʌzbənd',m:'丈夫',e:'Her husband is a teacher.',level:'elem1'},
+  {w:'wife',p:'waɪf',m:'妻子',e:'His wife is a nurse.',level:'elem1'},
+
+  // elem2: 食物与饮料 (18词)
+  {w:'food',p:'fuːd',m:'食物',e:'The food at this restaurant is great.',level:'elem2'},
+  {w:'water',p:'ˈwɔːtər',m:'水',e:'Please drink more water every day.',level:'elem2'},
+  {w:'drink',p:'drɪŋk',m:'喝；饮料',e:'I want to drink some juice.',level:'elem2'},
+  {w:'eat',p:'iːt',m:'吃',e:'I eat breakfast at seven.',level:'elem2'},
+  {w:'rice',p:'raɪs',m:'米饭',e:'We eat rice every day.',level:'elem2'},
+  {w:'bread',p:'bred',m:'面包',e:'I had bread for breakfast.',level:'elem2'},
+  {w:'milk',p:'mɪlk',m:'牛奶',e:'The baby drinks milk.',level:'elem2'},
+  {w:'coffee',p:'ˈkɔːfi',m:'咖啡',e:'I drink coffee every morning.',level:'elem2'},
+  {w:'tea',p:'tiː',m:'茶',e:'Would you like some tea?',level:'elem2'},
+  {w:'juice',p:'dʒuːs',m:'果汁',e:'I like orange juice.',level:'elem2'},
+  {w:'apple',p:'ˈæpl',m:'苹果',e:'An apple a day keeps the doctor away.',level:'elem2'},
+  {w:'banana',p:'bəˈnænə',m:'香蕉',e:'The monkey likes bananas.',level:'elem2'},
+  {w:'meat',p:'miːt',m:'肉',e:'He does not eat meat.',level:'elem2'},
+  {w:'fish',p:'fɪʃ',m:'鱼',e:'We had fish for dinner.',level:'elem2'},
+  {w:'vegetable',p:'ˈvedʒtəbl',m:'蔬菜',e:'Eat more vegetables for health.',level:'elem2'},
+  {w:'fruit',p:'fruːt',m:'水果',e:'What is your favorite fruit?',level:'elem2'},
+  {w:'egg',p:'eɡ',m:'鸡蛋',e:'I eat an egg every morning.',level:'elem2'},
+  {w:'sugar',p:'ˈʃʊɡər',m:'糖',e:'Do you want sugar in your coffee?',level:'elem2'},
+
+  // elem3: 时间与日期 (15词)
+  {w:'time',p:'taɪm',m:'时间',e:'What time is it now?',level:'elem3'},
+  {w:'day',p:'deɪ',m:'天；日',e:'What day is it today?',level:'elem3'},
+  {w:'week',p:'wiːk',m:'周；星期',e:'There are seven days in a week.',level:'elem3'},
+  {w:'month',p:'mʌnθ',m:'月',e:'There are twelve months in a year.',level:'elem3'},
+  {w:'year',p:'jɪr',m:'年',e:'Happy New Year!',level:'elem3'},
+  {w:'today',p:'təˈdeɪ',m:'今天',e:'Today is a beautiful day.',level:'elem3'},
+  {w:'tomorrow',p:'təˈmɔːroʊ',m:'明天',e:'I will see you tomorrow.',level:'elem3'},
+  {w:'yesterday',p:'ˈjestərdeɪ',m:'昨天',e:'It rained yesterday.',level:'elem3'},
+  {w:'morning',p:'ˈmɔːrnɪŋ',m:'早上',e:'I go to school in the morning.',level:'elem3'},
+  {w:'afternoon',p:'ˌæftərˈnuːn',m:'下午',e:'We have a meeting in the afternoon.',level:'elem3'},
+  {w:'evening',p:'ˈiːvnɪŋ',m:'傍晚',e:'I watch TV in the evening.',level:'elem3'},
+  {w:'Monday',p:'ˈmʌndeɪ',m:'星期一',e:'Monday is the first day of the week.',level:'elem3'},
+  {w:'Sunday',p:'ˈsʌndeɪ',m:'星期日',e:'I rest on Sunday.',level:'elem3'},
+  {w:'January',p:'ˈdʒænjueri',m:'一月',e:'January is the first month of the year.',level:'elem3'},
+  {w:'December',p:'dɪˈsembər',m:'十二月',e:'Christmas is in December.',level:'elem3'},
+
+  // inter1: 工作与商务 (20词)
+  {w:'purchase',p:'ˈpɜːrtʃəs',m:'购买',e:'We need to purchase new equipment.',level:'inter1'},
+  {w:'supplier',p:'səˈplaɪər',m:'供应商',e:'Our supplier delivers on time.',level:'inter1'},
+  {w:'invoice',p:'ˈɪnvɔɪs',m:'发票',e:'Please send us the invoice by email.',level:'inter1'},
+  {w:'order',p:'ˈɔːrdər',m:'订单',e:'We received a large order yesterday.',level:'inter1'},
+  {w:'payment',p:'ˈpeɪmənt',m:'付款',e:'The payment is due next week.',level:'inter1'},
+  {w:'tax',p:'tæks',m:'税',e:'The tax rate has changed this year.',level:'inter1'},
+  {w:'cost',p:'kɔːst',m:'成本；花费',e:'The cost of materials is rising.',level:'inter1'},
+  {w:'export',p:'ˈekspɔːrt',m:'出口',e:'They export goods to many countries.',level:'inter1'},
+  {w:'import',p:'ˈɪmpɔːrt',m:'进口',e:'We import coffee from Brazil.',level:'inter1'},
+  {w:'refund',p:'ˈriːfʌnd',m:'退款',e:'I would like to get a refund.',level:'inter1'},
+  {w:'factory',p:'ˈfæktəri',m:'工厂',e:'The factory produces cars.',level:'inter1'},
+  {w:'material',p:'məˈtɪriəl',m:'材料',e:'We need high-quality material.',level:'inter1'},
+  {w:'product',p:'ˈprɑːdʌkt',m:'产品',e:'This product is very popular.',level:'inter1'},
+  {w:'manager',p:'ˈmænɪdʒər',m:'经理',e:'The manager will see you now.',level:'inter1'},
+  {w:'contract',p:'ˈkɑːntrækt',m:'合同',e:'Both parties signed the contract.',level:'inter1'},
+  {w:'delivery',p:'dɪˈlɪvəri',m:'交货；配送',e:'The delivery will arrive tomorrow.',level:'inter1'},
+  {w:'quality',p:'ˈkwɑːləti',m:'质量',e:'We must maintain high quality.',level:'inter1'},
+  {w:'quantity',p:'ˈkwɑːntəti',m:'数量',e:'What quantity do you need?',level:'inter1'},
+  {w:'price',p:'praɪs',m:'价格',e:'The price is reasonable.',level:'inter1'},
+  {w:'discount',p:'ˈdɪskaʊnt',m:'折扣',e:'We offer a ten percent discount.',level:'inter1'},
+
+  // inter2: 旅行与交通 (18词)
+  {w:'travel',p:'ˈtrævl',m:'旅行',e:'I love to travel around the world.',level:'inter2'},
+  {w:'airport',p:'ˈerpɔːrt',m:'机场',e:'We arrived at the airport early.',level:'inter2'},
+  {w:'ticket',p:'ˈtɪkɪt',m:'票',e:'I bought a train ticket online.',level:'inter2'},
+  {w:'hotel',p:'hoʊˈtel',m:'酒店',e:'The hotel is near the beach.',level:'inter2'},
+  {w:'passport',p:'ˈpæspɔːrt',m:'护照',e:'Do not forget your passport.',level:'inter2'},
+  {w:'luggage',p:'ˈlʌɡɪdʒ',m:'行李',e:'My luggage is very heavy.',level:'inter2'},
+  {w:'flight',p:'flaɪt',m:'航班',e:'The flight was delayed by two hours.',level:'inter2'},
+  {w:'train',p:'treɪn',m:'火车',e:'I take the train to work.',level:'inter2'},
+  {w:'station',p:'ˈsteɪʃn',m:'车站',e:'The station is very crowded.',level:'inter2'},
+  {w:'map',p:'mæp',m:'地图',e:'Let me check the map.',level:'inter2'},
+  {w:'direction',p:'dəˈrekʃn',m:'方向',e:'Are you going in the right direction?',level:'inter2'},
+  {w:'left',p:'left',m:'左边',e:'Turn left at the corner.',level:'inter2'},
+  {w:'right',p:'raɪt',m:'右边',e:'The bank is on your right.',level:'inter2'},
+  {w:'straight',p:'streɪt',m:'直行',e:'Go straight ahead for two blocks.',level:'inter2'},
+  {w:'street',p:'striːt',m:'街道',e:'This street is very busy.',level:'inter2'},
+  {w:'address',p:'əˈdres',m:'地址',e:'What is your home address?',level:'inter2'},
+  {w:'country',p:'ˈkʌntri',m:'国家',e:'Which country are you from?',level:'inter2'},
+  {w:'city',p:'ˈsɪti',m:'城市',e:'Beijing is a big city.',level:'inter2'},
+
+  // inter3: 健康与身体 (15词)
+  {w:'health',p:'helθ',m:'健康',e:'Health is the most important thing.',level:'inter3'},
+  {w:'hospital',p:'ˈhɑːspɪtl',m:'医院',e:'He was taken to the hospital.',level:'inter3'},
+  {w:'doctor',p:'ˈdɑːktər',m:'医生',e:'The doctor told me to rest.',level:'inter3'},
+  {w:'medicine',p:'ˈmedsn',m:'药',e:'Take this medicine after meals.',level:'inter3'},
+  {w:'body',p:'ˈbɑːdi',m:'身体',e:'Exercise is good for your body.',level:'inter3'},
+  {w:'head',p:'hed',m:'头',e:'My head hurts a little.',level:'inter3'},
+  {w:'hand',p:'hænd',m:'手',e:'Wash your hands before eating.',level:'inter3'},
+  {w:'foot',p:'fʊt',m:'脚',e:'My foot is sore from walking.',level:'inter3'},
+  {w:'heart',p:'hɑːrt',m:'心脏',e:'The heart pumps blood through the body.',level:'inter3'},
+  {w:'pain',p:'peɪn',m:'疼痛',e:'I feel pain in my back.',level:'inter3'},
+  {w:'sick',p:'sɪk',m:'生病的',e:'She is sick and cannot come.',level:'inter3'},
+  {w:'fever',p:'ˈfiːvər',m:'发烧',e:'He has a high fever.',level:'inter3'},
+  {w:'exercise',p:'ˈeksərsaɪz',m:'锻炼',e:'You should exercise every day.',level:'inter3'},
+  {w:'sleep',p:'sliːp',m:'睡眠',e:'I need eight hours of sleep.',level:'inter3'},
+  {w:'rest',p:'rest',m:'休息',e:'Take a rest after lunch.',level:'inter3'},
+
+  // upper1: 情感与观点 (18词)
+  {w:'happy',p:'ˈhæpi',m:'快乐的',e:'I am happy to see you.',level:'upper1'},
+  {w:'sad',p:'sæd',m:'悲伤的',e:'She felt sad after hearing the news.',level:'upper1'},
+  {w:'angry',p:'ˈæŋɡri',m:'生气的',e:'He was angry at the delay.',level:'upper1'},
+  {w:'excited',p:'ɪkˈsaɪtɪd',m:'兴奋的',e:'The children are excited about the trip.',level:'upper1'},
+  {w:'worried',p:'ˈwɜːrid',m:'担心的',e:'She is worried about the exam.',level:'upper1'},
+  {w:'afraid',p:'əˈfreɪd',m:'害怕的',e:'He is afraid of spiders.',level:'upper1'},
+  {w:'surprised',p:'sərˈpraɪzd',m:'惊讶的',e:'I was surprised by the result.',level:'upper1'},
+  {w:'bored',p:'bɔːrd',m:'无聊的',e:'The students were bored in class.',level:'upper1'},
+  {w:'tired',p:'ˈtaɪərd',m:'疲倦的',e:'I am very tired after work.',level:'upper1'},
+  {w:'hungry',p:'ˈhʌŋɡri',m:'饥饿的',e:'I am hungry. Let us eat.',level:'upper1'},
+  {w:'thirsty',p:'ˈθɜːrsti',m:'口渴的',e:'I am thirsty. Can I have some water?',level:'upper1'},
+  {w:'believe',p:'bɪˈliːv',m:'相信',e:'I believe you can do it.',level:'upper1'},
+  {w:'agree',p:'əˈɡriː',m:'同意',e:'I agree with your idea.',level:'upper1'},
+  {w:'disagree',p:'ˌdɪsəˈɡriː',m:'不同意',e:'I disagree with that statement.',level:'upper1'},
+  {w:'opinion',p:'əˈpɪnjən',m:'观点',e:'What is your opinion on this matter?',level:'upper1'},
+  {w:'suggest',p:'səˈdʒest',m:'建议',e:'I suggest we leave early.',level:'upper1'},
+  {w:'recommend',p:'ˌrekəˈmend',m:'推荐',e:'Can you recommend a good book?',level:'upper1'},
+  {w:'appreciate',p:'əˈpriːʃieɪt',m:'感激',e:'I really appreciate your help.',level:'upper1'},
+
+  // upper2: 科技与媒体 (15词)
+  {w:'computer',p:'kəmˈpjuːtər',m:'电脑',e:'I use a computer for work.',level:'upper2'},
+  {w:'internet',p:'ˈɪntərnet',m:'互联网',e:'The internet has changed our lives.',level:'upper2'},
+  {w:'website',p:'ˈwebsaɪt',m:'网站',e:'Visit our website for more information.',level:'upper2'},
+  {w:'email',p:'ˈiːmeɪl',m:'电子邮件',e:'I will send you an email later.',level:'upper2'},
+  {w:'message',p:'ˈmesɪdʒ',m:'消息',e:'I left a message on your phone.',level:'upper2'},
+  {w:'phone',p:'foʊn',m:'电话',e:'Your phone is ringing.',level:'upper2'},
+  {w:'screen',p:'skriːn',m:'屏幕',e:'The screen is too bright.',level:'upper2'},
+  {w:'download',p:'ˌdaʊnˈloʊd',m:'下载',e:'You can download the app for free.',level:'upper2'},
+  {w:'upload',p:'ˌʌpˈloʊd',m:'上传',e:'Please upload the file to the server.',level:'upper2'},
+  {w:'search',p:'sɜːrtʃ',m:'搜索',e:'I searched for the answer online.',level:'upper2'},
+  {w:'social',p:'ˈsoʊʃl',m:'社交的',e:'Social media is very popular now.',level:'upper2'},
+  {w:'media',p:'ˈmiːdiə',m:'媒体',e:'The news spread through social media.',level:'upper2'},
+  {w:'technology',p:'tekˈnɑːlədʒi',m:'科技',e:'Technology changes rapidly.',level:'upper2'},
+  {w:'data',p:'ˈdeɪtə',m:'数据',e:'We need to analyze the data.',level:'upper2'},
+  {w:'online',p:'ˌɑːnˈlaɪn',m:'在线的',e:'You can buy it online.',level:'upper2'},
+
+  // adv1: 学术词汇 (18词)
+  {w:'research',p:'rɪˈsɜːrtʃ',m:'研究',e:'She is doing research on climate change.',level:'adv1'},
+  {w:'analyze',p:'ˈænəlaɪz',m:'分析',e:'We need to analyze the results carefully.',level:'adv1'},
+  {w:'evidence',p:'ˈevɪdəns',m:'证据',e:'There is strong evidence to support the theory.',level:'adv1'},
+  {w:'theory',p:'ˈθɪəri',m:'理论',e:'The theory has been tested many times.',level:'adv1'},
+  {w:'method',p:'ˈmeθəd',m:'方法',e:'This method is very effective.',level:'adv1'},
+  {w:'significant',p:'sɪɡˈnɪfɪkənt',m:'显著的；重要的',e:'There was a significant increase in sales.',level:'adv1'},
+  {w:'factor',p:'ˈfæktər',m:'因素',e:'Many factors affect the outcome.',level:'adv1'},
+  {w:'approach',p:'əˈproʊtʃ',m:'方法；途径',e:'We need a new approach to the problem.',level:'adv1'},
+  {w:'concept',p:'ˈkɑːnsept',m:'概念',e:'The concept is difficult to understand.',level:'adv1'},
+  {w:'context',p:'ˈkɑːntekst',m:'背景；语境',e:'You must understand the context first.',level:'adv1'},
+  {w:'establish',p:'ɪˈstæblɪʃ',m:'建立',e:'They established the company in 1990.',level:'adv1'},
+  {w:'indicate',p:'ˈɪndɪkeɪt',m:'表明',e:'The data indicate a clear trend.',level:'adv1'},
+  {w:'interpret',p:'ɪnˈtɜːrprɪt',m:'解释',e:'How do you interpret these findings?',level:'adv1'},
+  {w:'obtain',p:'əbˈteɪn',m:'获得',e:'You need to obtain permission first.',level:'adv1'},
+  {w:'process',p:'ˈprɑːses',m:'过程；处理',e:'The process takes about two weeks.',level:'adv1'},
+  {w:'require',p:'rɪˈkwaɪər',m:'需要；要求',e:'This task requires patience.',level:'adv1'},
+  {w:'source',p:'sɔːrs',m:'来源',e:'What is the source of this information?',level:'adv1'},
+  {w:'structure',p:'ˈstrʌktʃər',m:'结构',e:'The structure of the building is very strong.',level:'adv1'},
+
+  // adv2: 雅思核心 (18词)
+  {w:'achieve',p:'əˈtʃiːv',m:'实现；达到',e:'You can achieve your goals with hard work.',level:'adv2'},
+  {w:'benefit',p:'ˈbenɪfɪt',m:'益处',e:'Exercise has many benefits for health.',level:'adv2'},
+  {w:'challenge',p:'ˈtʃælɪndʒ',m:'挑战',e:'Learning a new language is a challenge.',level:'adv2'},
+  {w:'consequence',p:'ˈkɑːnsəkwens',m:'后果',e:'You must face the consequences of your actions.',level:'adv2'},
+  {w:'considerable',p:'kənˈsɪdərəbl',m:'相当大的',e:'There was a considerable amount of rain.',level:'adv2'},
+  {w:'contribute',p:'kənˈtrɪbjuːt',m:'贡献',e:'Everyone can contribute to society.',level:'adv2'},
+  {w:'demonstrate',p:'ˈdemənstreɪt',m:'证明；展示',e:'The results demonstrate a clear improvement.',level:'adv2'},
+  {w:'environment',p:'ɪnˈvaɪrənmənt',m:'环境',e:'We must protect the environment.',level:'adv2'},
+  {w:'estimate',p:'ˈestɪmeɪt',m:'估计',e:'We estimate the cost to be around 500 dollars.',level:'adv2'},
+  {w:'eventually',p:'ɪˈventʃuəli',m:'最终',e:'He eventually found the answer.',level:'adv2'},
+  {w:'furthermore',p:'ˌfɜːrðərˈmɔːr',m:'此外',e:'Furthermore, the plan is cost-effective.',level:'adv2'},
+  {w:'however',p:'haʊˈevər',m:'然而',e:'However, there are some problems.',level:'adv2'},
+  {w:'impact',p:'ˈɪmpækt',m:'影响',e:'Technology has a huge impact on education.',level:'adv2'},
+  {w:'influence',p:'ˈɪnfluəns',m:'影响',e:'Parents have a big influence on children.',level:'adv2'},
+  {w:'maintain',p:'meɪnˈteɪn',m:'维持',e:'It is important to maintain a healthy diet.',level:'adv2'},
+  {w:'nevertheless',p:'ˌnevərðəˈles',m:'尽管如此',e:'Nevertheless, we must continue trying.',level:'adv2'},
+  {w:'participate',p:'pɑːrˈtɪsɪpeɪt',m:'参与',e:'Everyone should participate in the discussion.',level:'adv2'},
+  {w:'strategy',p:'ˈstrætədʒi',m:'策略',e:'We need a new marketing strategy.',level:'adv2'},
+];
+
+// ===== 英语函数 =====
+let enLevel = 'basic1';
+let enWordIdx = 0;
+
 function renderEnglish() {
-  wordIdx = db.learnedWords.length % wordList.length;
-  const w = wordList[wordIdx];
-  document.getElementById('wordCard').innerHTML = `<div class="word">${w.w}</div><div class="phonetic">/${w.p}/</div><div class="meaning">${w.m}</div><div class="example">${w.e}</div>`;
+  const tabs = document.getElementById('enLevelTabs');
+  tabs.innerHTML = EN_LEVELS.map(l => {
+    const wordsInLevel = wordList.filter(w => w.level === l.id);
+    const learned = db.learnedWords.filter(x => wordsInLevel.some(w => w.w === x.w));
+    return `<span class="level-tab ${l.id === enLevel ? 'active' : ''}" onclick="switchEnLevel('${l.id}')">${l.emoji} ${l.name} <span class="count">${learned.length}/${wordsInLevel.length}</span></span>`;
+  }).join('');
+
+  const currentWords = wordList.filter(w => w.level === enLevel);
+  if (currentWords.length === 0) { document.getElementById('wordCard').innerHTML = '<div style="color:var(--text3);padding:20px;">暂无词汇</div>'; return; }
+
+  enWordIdx = enWordIdx % currentWords.length;
+  const w = currentWords[enWordIdx];
+  const levelInfo = EN_LEVELS.find(l=>l.id===enLevel);
+
+  document.getElementById('wordCard').innerHTML = `
+    <div class="level-badge">${levelInfo.emoji} ${levelInfo.name}</div>
+    <div class="word">${w.w}</div>
+    <div class="phonetic">/${w.p}/</div>
+    <div class="meaning">${w.m}</div>
+    <div class="sentence">${w.e}</div>
+  `;
+
   document.getElementById('learnedCount').textContent = db.learnedWords.length;
-  document.getElementById('learnedList').innerHTML = db.learnedWords.slice().reverse().map(x =>
+  document.getElementById('learnedList').innerHTML = db.learnedWords.slice().reverse().slice(0, 30).map(x =>
     `<span style="font-size:12px;padding:4px 10px;background:var(--card2);border-radius:12px;color:var(--text2);">${x.w}</span>`
   ).join('');
 }
-function nextWord() { wordIdx = (wordIdx + 1) % wordList.length; const w = wordList[wordIdx]; document.getElementById('wordCard').innerHTML = `<div class="word">${w.w}</div><div class="phonetic">/${w.p}/</div><div class="meaning">${w.m}</div><div class="example">${w.e}</div>`; }
-function markLearned() { const w = wordList[wordIdx]; if (db.learnedWords.find(x => x.w === w.w)) { toast('已学过'); return; } db.learnedWords.push({w:w.w,m:w.m,date:todayStr()}); saveDB(); toast(`已掌握 "${w.w}"`); renderEnglish(); }
-function speakWord() { const w = wordList[wordIdx]; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(w.w); u.lang = 'en-US'; u.rate = 0.8; speechSynthesis.speak(u); } }
+
+function switchEnLevel(levelId) { enLevel = levelId; enWordIdx = 0; renderEnglish(); }
+
+function nextWord() {
+  const currentWords = wordList.filter(w => w.level === enLevel);
+  if (currentWords.length === 0) return;
+  enWordIdx = (enWordIdx + 1) % currentWords.length;
+  renderEnglish();
+}
+
+function markLearned() {
+  const currentWords = wordList.filter(w => w.level === enLevel);
+  if (currentWords.length === 0) return;
+  const w = currentWords[enWordIdx];
+  if (db.learnedWords.find(x => x.w === w.w)) { toast('已学过'); return; }
+  db.learnedWords.push({w:w.w, m:w.m, level:w.level, date:todayStr()});
+  saveDB();
+  toast(`已掌握 "${w.w}"`);
+  nextWord();
+}
+
+function speakWord() {
+  const currentWords = wordList.filter(w => w.level === enLevel);
+  if (currentWords.length === 0) return;
+  const w = currentWords[enWordIdx];
+  if ('speechSynthesis' in window) {
+    const u = new SpeechSynthesisUtterance(w.w);
+    u.lang = 'en-US'; u.rate = 0.8;
+    speechSynthesis.speak(u);
+    setTimeout(() => {
+      const u2 = new SpeechSynthesisUtterance(w.e);
+      u2.lang = 'en-US'; u2.rate = 0.85;
+      speechSynthesis.speak(u2);
+    }, 1500);
+  }
+}
+
+function startDictation() {
+  const currentWords = wordList.filter(w => w.level === enLevel);
+  if (currentWords.length === 0) return;
+  const w = currentWords[enWordIdx];
+  document.getElementById('dictationTitle').textContent = '✍️ 英语默写';
+  document.getElementById('dictationWord').value = w.w;
+  document.getElementById('dictationLang').value = 'en-US';
+  document.getElementById('dictationInput').value = '';
+  document.getElementById('dictationResult').style.display = 'none';
+  document.getElementById('dictationHint').textContent = '点击上方按钮播放单词发音';
+  document.getElementById('dictationModal').classList.add('show');
+  setTimeout(() => playDictationAudio(), 400);
+}
+
+// ===== 韩语级别定义 =====
+const KO_LEVELS = [
+  { id: 'ko-basic1', name: '基础动词', emoji: '🔤' },
+  { id: 'ko-basic2', name: '日常问候', emoji: '👋' },
+  { id: 'ko-elem1', name: '数字与时间', emoji: '🔢' },
+  { id: 'ko-elem2', name: '食物与购物', emoji: '🛒' },
+  { id: 'ko-inter1', name: '工作与商务', emoji: '💼' },
+];
+
+// ===== 韩语词汇数据 =====
+const koreanWordList = [
+  // ko-basic1: 基础动词 (10词)
+  {w:'가다',p:'ga-da',m:'去',e:'학교에 가다. (去学校)',level:'ko-basic1'},
+  {w:'오다',p:'o-da',m:'来',e:'친구가 집에 오다. (朋友来家里)',level:'ko-basic1'},
+  {w:'보다',p:'bo-da',m:'看',e:'영화를 보다. (看电影)',level:'ko-basic1'},
+  {w:'듣다',p:'deut-da',m:'听',e:'음악을 듣다. (听音乐)',level:'ko-basic1'},
+  {w:'먹다',p:'meok-da',m:'吃',e:'밥을 먹다. (吃饭)',level:'ko-basic1'},
+  {w:'마시다',p:'ma-si-da',m:'喝',e:'물을 마시다. (喝水)',level:'ko-basic1'},
+  {w:'살다',p:'sal-da',m:'住；活',e:'서울에 살다. (住在首尔)',level:'ko-basic1'},
+  {w:'하다',p:'ha-da',m:'做',e:'숙제를 하다. (做作业)',level:'ko-basic1'},
+  {w:'말하다',p:'mal-ha-da',m:'说',e:'천천히 말하다. (慢慢说)',level:'ko-basic1'},
+  {w:'읽다',p:'ilk-da',m:'读',e:'책을 읽다. (读书)',level:'ko-basic1'},
+
+  // ko-basic2: 日常问候 (20词)
+  {w:'안녕하세요',p:'an-nyeong-ha-se-yo',m:'你好',e:'안녕하세요, 만나서 반갑습니다. (你好，很高兴见到你)',level:'ko-basic2'},
+  {w:'감사합니다',p:'gam-sa-ham-ni-da',m:'谢谢',e:'도와주셔서 감사합니다. (感谢您的帮助)',level:'ko-basic2'},
+  {w:'죄송합니다',p:'joe-song-ham-ni-da',m:'对不起',e:'늦어서 죄송합니다. (很抱歉迟到了)',level:'ko-basic2'},
+  {w:'네',p:'ne',m:'是',e:'네, 맞습니다. (是，对的)',level:'ko-basic2'},
+  {w:'아니요',p:'a-ni-yo',m:'不是',e:'아니요, 괜찮아요. (不，没关系)',level:'ko-basic2'},
+  {w:'안녕히 가세요',p:'an-nyeong-hi ga-se-yo',m:'再见（对走的人说）',e:'안녕히 가세요. (再见，请慢走)',level:'ko-basic2'},
+  {w:'안녕히 계세요',p:'an-nyeong-hi gye-se-yo',m:'再见（对留的人说）',e:'안녕히 계세요. (再见，请留步)',level:'ko-basic2'},
+  {w:'반갑습니다',p:'ban-gap-seup-ni-da',m:'很高兴见到你',e:'만나서 반갑습니다. (很高兴见到你)',level:'ko-basic2'},
+  {w:'이름',p:'i-reum',m:'名字',e:'이름이 뭐예요? (你叫什么名字？)',level:'ko-basic2'},
+  {w:'선생님',p:'seon-saeng-nim',m:'老师',e:'선생님, 안녕하세요. (老师，您好)',level:'ko-basic2'},
+  {w:'학생',p:'hak-saeng',m:'学生',e:'저는 학생입니다. (我是学生)',level:'ko-basic2'},
+  {w:'친구',p:'chin-gu',m:'朋友',e:'친구를 만나다. (见朋友)',level:'ko-basic2'},
+  {w:'선물',p:'seon-mul',m:'礼物',e:'선물을 주다. (送礼物)',level:'ko-basic2'},
+  {w:'사랑',p:'sa-rang',m:'爱情',e:'사랑합니다. (我爱你)',level:'ko-basic2'},
+  {w:'행복',p:'haeng-bok',m:'幸福',e:'행복한 하루 되세요. (祝您有幸福的一天)',level:'ko-basic2'},
+  {w:'좋아요',p:'jo-a-yo',m:'好；喜欢',e:'이 음식 좋아요. (这个食物好吃)',level:'ko-basic2'},
+  {w:'싫어요',p:'sil-eo-yo',m:'不喜欢',e:'비 오는 날 싫어요. (不喜欢下雨天)',level:'ko-basic2'},
+  {w:'괜찮아요',p:'gwaen-chan-a-yo',m:'没关系',e:'괜찮아요, 감사합니다. (没关系，谢谢)',level:'ko-basic2'},
+  {w:'도와주세요',p:'do-wa-ju-se-yo',m:'请帮忙',e:'도와주세요. (请帮帮我)',level:'ko-basic2'},
+  {w:'잠시만요',p:'jam-si-man-yo',m:'请稍等；打扰一下',e:'잠시만요, 실례합니다. (请稍等，打扰一下)',level:'ko-basic2'},
+
+  // ko-elem1: 数字与时间 (20词)
+  {w:'하나',p:'ha-na',m:'一',e:'사과 하나. (一个苹果)',level:'ko-elem1'},
+  {w:'둘',p:'dul',m:'二',e:'둘만 남았어요. (只剩两个了)',level:'ko-elem1'},
+  {w:'셋',p:'set',m:'三',e:'셋이서 갔어요. (三个人去了)',level:'ko-elem1'},
+  {w:'넷',p:'net',m:'四',e:'넷 다 왔어요. (四个人都来了)',level:'ko-elem1'},
+  {w:'다섯',p:'da-seot',m:'五',e:'다섯 시에 만나요. (五点见)',level:'ko-elem1'},
+  {w:'열',p:'yeol',m:'十',e:'열 시에 자요. (十点睡觉)',level:'ko-elem1'},
+  {w:'백',p:'baek',m:'百',e:'백 원이에요. (一百韩元)',level:'ko-elem1'},
+  {w:'천',p:'cheon',m:'千',e:'천 원이에요. (一千韩元)',level:'ko-elem1'},
+  {w:'만',p:'man',m:'万',e:'만 원이에요. (一万韩元)',level:'ko-elem1'},
+  {w:'시',p:'si',m:'点（时间）',e:'세 시예요. (三点)',level:'ko-elem1'},
+  {w:'분',p:'bun',m:'分',e:'십 분이에요. (十分)',level:'ko-elem1'},
+  {w:'날',p:'nal',m:'天；日',e:'오늘 날이 좋아요. (今天天气好)',level:'ko-elem1'},
+  {w:'주',p:'ju',m:'周',e:'일 주일이에요. (一周)',level:'ko-elem1'},
+  {w:'달',p:'dal',m:'月',e:'한 달이에요. (一个月)',level:'ko-elem1'},
+  {w:'해',p:'hae',m:'年',e:'새 해 복 많이 받으세요. (新年快乐)',level:'ko-elem1'},
+  {w:'오늘',p:'o-neul',m:'今天',e:'오늘 날씨가 좋아요. (今天天气好)',level:'ko-elem1'},
+  {w:'내일',p:'nae-il',m:'明天',e:'내일 만나요. (明天见)',level:'ko-elem1'},
+  {w:'어제',p:'eo-je',m:'昨天',e:'어제 영화를 봤어요. (昨天看了电影)',level:'ko-elem1'},
+  {w:'아침',p:'a-chim',m:'早上',e:'아침에 밥을 먹어요. (早上吃饭)',level:'ko-elem1'},
+  {w:'저녁',p:'jeo-nyeok',m:'晚上',e:'저녁에 친구를 만나요. (晚上见朋友)',level:'ko-elem1'},
+
+  // ko-elem2: 食物与购物 (20词)
+  {w:'밥',p:'bap',m:'饭',e:'밥을 먹어요. (吃饭)',level:'ko-elem2'},
+  {w:'물',p:'mul',m:'水',e:'물을 주세요. (请给我水)',level:'ko-elem2'},
+  {w:'커피',p:'keo-pi',m:'咖啡',e:'커피 한 잔 주세요. (请给我一杯咖啡)',level:'ko-elem2'},
+  {w:'차',p:'cha',m:'茶',e:'차를 마셔요. (喝茶)',level:'ko-elem2'},
+  {w:'빵',p:'ppang',m:'面包',e:'빵을 사요. (买面包)',level:'ko-elem2'},
+  {w:'과일',p:'gwa-il',m:'水果',e:'과일을 좋아해요. (喜欢水果)',level:'ko-elem2'},
+  {w:'고기',p:'go-gi',m:'肉',e:'고기를 구워요. (烤肉)',level:'ko-elem2'},
+  {w:'생선',p:'saeng-seon',m:'鱼',e:'생선을 먹어요. (吃鱼)',level:'ko-elem2'},
+  {w:'야채',p:'ya-chae',m:'蔬菜',e:'야채를 사요. (买蔬菜)',level:'ko-elem2'},
+  {w:'식당',p:'sik-dang',m:'餐厅',e:'식당에 가요. (去餐厅)',level:'ko-elem2'},
+  {w:'가게',p:'ga-ge',m:'商店',e:'가게에서 사요. (在商店买)',level:'ko-elem2'},
+  {w:'시장',p:'si-jang',m:'市场',e:'시장이 싸요. (市场便宜)',level:'ko-elem2'},
+  {w:'돈',p:'don',m:'钱',e:'돈이 없어요. (没有钱)',level:'ko-elem2'},
+  {w:'가격',p:'ga-gyeok',m:'价格',e:'가격이 비싸요. (价格贵)',level:'ko-elem2'},
+  {w:'비싸다',p:'bi-ssa-da',m:'贵',e:'이거 너무 비싸요. (这个太贵了)',level:'ko-elem2'},
+  {w:'싸다',p:'ssa-da',m:'便宜',e:'여기 싸요. (这里便宜)',level:'ko-elem2'},
+  {w:'사다',p:'sa-da',m:'买',e:'옷을 사요. (买衣服)',level:'ko-elem2'},
+  {w:'팔다',p:'pal-da',m:'卖',e:'과일을 팔아요. (卖水果)',level:'ko-elem2'},
+  {w:'계산하다',p:'gye-san-ha-da',m:'结账',e:'계산해 주세요. (请结账)',level:'ko-elem2'},
+  {w:'주문하다',p:'ju-mun-ha-da',m:'点餐',e:'음식을 주문하다. (点餐)',level:'ko-elem2'},
+
+  // ko-inter1: 工作与商务 (20词)
+  {w:'회사',p:'hoe-sa',m:'公司',e:'회사에 다녀요. (在公司上班)',level:'ko-inter1'},
+  {w:'일',p:'il',m:'工作',e:'일이 많아요. (工作很多)',level:'ko-inter1'},
+  {w:'직장',p:'jik-jang',m:'职场',e:'직장 동료를 만나요. (见职场同事)',level:'ko-inter1'},
+  {w:'회의',p:'hoe-ui',m:'会议',e:'회의가 있어요. (有会议)',level:'ko-inter1'},
+  {w:'보고서',p:'bo-go-seo',m:'报告',e:'보고서를 써요. (写报告)',level:'ko-inter1'},
+  {w:'계약',p:'gye-yak',m:'合同',e:'계약을 맺어요. (签合同)',level:'ko-inter1'},
+  {w:'고객',p:'go-gaek',m:'客户',e:'고객을 만나요. (见客户)',level:'ko-inter1'},
+  {w:'동료',p:'dong-ryo',m:'同事',e:'동료와 일해요. (和同事一起工作)',level:'ko-inter1'},
+  {w:'부서',p:'bu-seo',m:'部门',e:'어느 부서예요? (哪个部门？)',level:'ko-inter1'},
+  {w:'월급',p:'wol-geup',m:'工资',e:'월급을 받아요. (领工资)',level:'ko-inter1'},
+  {w:'이익',p:'i-ik',m:'利润',e:'이익이 늘었어요. (利润增加了)',level:'ko-inter1'},
+  {w:'예산',p:'ye-san',m:'预算',e:'예산을 세워요. (做预算)',level:'ko-inter1'},
+  {w:'마감',p:'ma-gam',m:'截止',e:'마감이 내일이에요. (截止日期是明天)',level:'ko-inter1'},
+  {w:'업무',p:'eop-mu',m:'业务',e:'업무를 처리해요. (处理业务)',level:'ko-inter1'},
+  {w:'책임',p:'chaeg-im',m:'责任',e:'책임이 있어요. (有责任)',level:'ko-inter1'},
+  {w:'평가',p:'pyeong-ga',m:'评价',e:'평가를 받아요. (接受评价)',level:'ko-inter1'},
+  {w:'목표',p:'mok-pyo',m:'目标',e:'목표를 세워요. (设定目标)',level:'ko-inter1'},
+  {w:'결과',p:'gyeol-gwa',m:'结果',e:'결과가 좋아요. (结果好)',level:'ko-inter1'},
+  {w:'방법',p:'bang-beop',m:'方法',e:'좋은 방법이에요. (好方法)',level:'ko-inter1'},
+  {w:'문제',p:'mun-je',m:'问题',e:'문제가 있어요. (有问题)',level:'ko-inter1'},
+];
+
+// ===== 韩语函数 =====
+let koLevel = 'ko-basic1';
+let koWordIdx = 0;
+
+function renderKorean() {
+  const tabs = document.getElementById('koLevelTabs');
+  tabs.innerHTML = KO_LEVELS.map(l => {
+    const wordsInLevel = koreanWordList.filter(w => w.level === l.id);
+    const learned = db.learnedKorean.filter(x => wordsInLevel.some(w => w.w === x.w));
+    return `<span class="level-tab ${l.id === koLevel ? 'active' : ''}" onclick="switchKoLevel('${l.id}')">${l.emoji} ${l.name} <span class="count">${learned.length}/${wordsInLevel.length}</span></span>`;
+  }).join('');
+
+  const currentWords = koreanWordList.filter(w => w.level === koLevel);
+  if (currentWords.length === 0) { document.getElementById('koWordCard').innerHTML = '<div style="color:var(--text3);padding:20px;">暂无词汇</div>'; return; }
+
+  koWordIdx = koWordIdx % currentWords.length;
+  const w = currentWords[koWordIdx];
+  const levelInfo = KO_LEVELS.find(l=>l.id===koLevel);
+
+  document.getElementById('koWordCard').innerHTML = `
+    <div class="level-badge">${levelInfo.emoji} ${levelInfo.name}</div>
+    <div class="word" style="font-size:36px;">${w.w}</div>
+    <div class="phonetic">[${w.p}]</div>
+    <div class="meaning">${w.m}</div>
+    <div class="sentence">${w.e}</div>
+  `;
+
+  document.getElementById('koLearnedCount').textContent = db.learnedKorean.length;
+  document.getElementById('koLearnedList').innerHTML = db.learnedKorean.slice().reverse().slice(0, 30).map(x =>
+    `<span style="font-size:12px;padding:4px 10px;background:var(--card2);border-radius:12px;color:var(--text2);">${x.w}</span>`
+  ).join('');
+}
+
+function switchKoLevel(levelId) { koLevel = levelId; koWordIdx = 0; renderKorean(); }
+
+function nextKorean() {
+  const currentWords = koreanWordList.filter(w => w.level === koLevel);
+  if (currentWords.length === 0) return;
+  koWordIdx = (koWordIdx + 1) % currentWords.length;
+  renderKorean();
+}
+
+function markKoreanLearned() {
+  const currentWords = koreanWordList.filter(w => w.level === koLevel);
+  if (currentWords.length === 0) return;
+  const w = currentWords[koWordIdx];
+  if (db.learnedKorean.find(x => x.w === w.w)) { toast('已学过'); return; }
+  db.learnedKorean.push({w:w.w, m:w.m, level:w.level, date:todayStr()});
+  saveDB();
+  toast(`已掌握 "${w.w}"`);
+  nextKorean();
+}
+
+function speakKorean() {
+  const currentWords = koreanWordList.filter(w => w.level === koLevel);
+  if (currentWords.length === 0) return;
+  const w = currentWords[koWordIdx];
+  if ('speechSynthesis' in window) {
+    const u = new SpeechSynthesisUtterance(w.w);
+    u.lang = 'ko-KR'; u.rate = 0.75;
+    speechSynthesis.speak(u);
+    setTimeout(() => {
+      const u2 = new SpeechSynthesisUtterance(w.e.replace(/\(.*?\)/g, '').trim());
+      u2.lang = 'ko-KR'; u2.rate = 0.8;
+      speechSynthesis.speak(u2);
+    }, 1800);
+  }
+}
+
+function startKoreanDictation() {
+  const currentWords = koreanWordList.filter(w => w.level === koLevel);
+  if (currentWords.length === 0) return;
+  const w = currentWords[koWordIdx];
+  document.getElementById('dictationTitle').textContent = '✍️ 韩语默写';
+  document.getElementById('dictationWord').value = w.w;
+  document.getElementById('dictationLang').value = 'ko-KR';
+  document.getElementById('dictationInput').value = '';
+  document.getElementById('dictationResult').style.display = 'none';
+  document.getElementById('dictationHint').textContent = '点击上方按钮播放单词发音';
+  document.getElementById('dictationModal').classList.add('show');
+  setTimeout(() => playDictationAudio(), 400);
+}
+
+// ===== 共享的默写函数 =====
+function playDictationAudio() {
+  const word = document.getElementById('dictationWord').value;
+  const lang = document.getElementById('dictationLang').value;
+  if ('speechSynthesis' in window) {
+    const u = new SpeechSynthesisUtterance(word);
+    u.lang = lang; u.rate = 0.7;
+    speechSynthesis.speak(u);
+    document.getElementById('dictationHint').textContent = '请仔细听，然后拼写单词';
+  }
+}
+
+function checkDictation() {
+  const correct = document.getElementById('dictationWord').value.trim();
+  const lang = document.getElementById('dictationLang').value;
+  let userInput = document.getElementById('dictationInput').value.trim();
+
+  if (lang === 'en-US') {
+    userInput = userInput.toLowerCase();
+  }
+
+  const isCorrect = lang === 'en-US'
+    ? userInput === correct.toLowerCase()
+    : userInput === correct;
+
+  const resultEl = document.getElementById('dictationResult');
+  resultEl.style.display = 'block';
+
+  if (isCorrect) {
+    resultEl.className = 'dictation-result correct';
+    resultEl.textContent = `✅ 正确！答案就是 "${correct}"`;
+    setTimeout(() => closeDictation(), 2000);
+  } else {
+    resultEl.className = 'dictation-result wrong';
+    resultEl.textContent = `❌ 不对哦，正确答案是 "${correct}"`;
+    setTimeout(() => playDictationAudio(), 1000);
+  }
+}
+
+function closeDictation() {
+  document.getElementById('dictationModal').classList.remove('show');
+}
+
+
 
 // ===================== Account =====================
 const expenseCats = ['餐饮','交通','购物','住房','医疗','娱乐','教育','日用','通讯','其他'];
@@ -944,6 +1544,7 @@ renderCalendar();
 renderCopper();
 renderStudy();
 renderEnglish();
+renderKorean();
 renderAccount();
 </script>
 </body>
