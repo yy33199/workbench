@@ -423,6 +423,7 @@ body {
       <button class="checkin-btn" style="background:var(--pink5);" onclick="nextWord()">▶ 下一个</button>
       <button class="checkin-btn" style="background:var(--green);" onclick="markLearned()">✓ 已掌握</button>
       <button class="checkin-btn" style="background:var(--blue);" onclick="speakWord()">🔊 听我读</button>
+      <button class="checkin-btn" style="background:var(--orange);" onclick="speakEnSentenceOnly()">📢 朗读</button>
       <button class="checkin-btn" style="background:var(--purple);" onclick="startDictation()">✍️ 默写</button>
     </div>
     <div class="section-title">已学单词 <span id="learnedCount" style="font-size:12px;color:var(--text2);">0</span></div>
@@ -450,12 +451,12 @@ body {
     <button class="checkin-btn" style="flex:1;background:var(--text3);" id="koTabSentence" onclick="switchKoTab('sentence')">📝 句子</button>
   </div>
   <div id="koWordSection">
-    <div class="level-tabs" id="koLevelTabs"></div>
     <div class="word-card" id="koWordCard"></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;">
       <button class="checkin-btn" style="background:var(--pink5);" onclick="nextKorean()">▶ 下一个</button>
       <button class="checkin-btn" style="background:var(--green);" onclick="markKoreanLearned()">✓ 已掌握</button>
       <button class="checkin-btn" style="background:var(--blue);" onclick="speakKorean()">🔊 听我读</button>
+      <button class="checkin-btn" style="background:var(--orange);" onclick="speakKoreanSentence()">📢 朗读</button>
       <button class="checkin-btn" style="background:var(--purple);" onclick="startKoreanDictation()">✍️ 默写</button>
     </div>
     <div class="section-title">已学单词 <span id="koLearnedCount" style="font-size:12px;color:var(--text2);">0</span></div>
@@ -1244,6 +1245,17 @@ function speakWord() {
   }
 }
 
+function speakEnSentenceOnly() {
+  if (wordList.length === 0) return;
+  const w = wordList[enWordIdx];
+  if ('speechSynthesis' in window) {
+    const u = new SpeechSynthesisUtterance(w.e);
+    u.lang = 'en-US'; u.rate = 0.85;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  }
+}
+
 function startDictation() {
   if (wordList.length === 0) return;
   const w = wordList[enWordIdx];
@@ -1257,16 +1269,7 @@ function startDictation() {
   setTimeout(() => playDictationAudio(), 400);
 }
 
-// ===== 韩语级别定义 =====
-const KO_LEVELS = [
-  { id: 'ko-basic1', name: '基础动词', emoji: '🔤' },
-  { id: 'ko-basic2', name: '日常问候', emoji: '👋' },
-  { id: 'ko-elem1', name: '数字与时间', emoji: '🔢' },
-  { id: 'ko-elem2', name: '食物与购物', emoji: '🛒' },
-  { id: 'ko-inter1', name: '工作与商务', emoji: '💼' },
-];
-
-// ===== 韩语词汇数据 =====
+// ===== 韩语词汇数据（全部混合，不分级别） =====
 const koreanWordList = [
   // ko-basic1: 基础动词 (10词)
   {w:'가다',p:'ga-da',m:'去',e:'학교에 가다. (去学校)',level:'ko-basic1'},
@@ -1370,26 +1373,16 @@ const koreanWordList = [
 ];
 
 // ===== 韩语函数 =====
-let koLevel = 'ko-basic1';
 let koWordIdx = 0;
 
 function renderKorean() {
-  const tabs = document.getElementById('koLevelTabs');
-  tabs.innerHTML = KO_LEVELS.map(l => {
-    const wordsInLevel = koreanWordList.filter(w => w.level === l.id);
-    const learned = db.learnedKorean.filter(x => wordsInLevel.some(w => w.w === x.w));
-    return `<span class="level-tab ${l.id === koLevel ? 'active' : ''}" onclick="switchKoLevel('${l.id}')">${l.emoji} ${l.name} <span class="count">${learned.length}/${wordsInLevel.length}</span></span>`;
-  }).join('');
+  if (koreanWordList.length === 0) { document.getElementById('koWordCard').innerHTML = '<div style="color:var(--text3);padding:20px;">暂无词汇</div>'; return; }
 
-  const currentWords = koreanWordList.filter(w => w.level === koLevel);
-  if (currentWords.length === 0) { document.getElementById('koWordCard').innerHTML = '<div style="color:var(--text3);padding:20px;">暂无词汇</div>'; return; }
-
-  koWordIdx = koWordIdx % currentWords.length;
-  const w = currentWords[koWordIdx];
-  const levelInfo = KO_LEVELS.find(l=>l.id===koLevel);
+  koWordIdx = koWordIdx % koreanWordList.length;
+  const w = koreanWordList[koWordIdx];
 
   document.getElementById('koWordCard').innerHTML = `
-    <div class="level-badge">${levelInfo.emoji} ${levelInfo.name}</div>
+    <div class="level-badge">📖 词汇混合练习 · ${koWordIdx + 1}/${koreanWordList.length}</div>
     <div class="word" style="font-size:36px;">${w.w}</div>
     <div class="phonetic">[${w.p}]</div>
     <div class="meaning">${w.m}</div>
@@ -1402,30 +1395,25 @@ function renderKorean() {
   ).join('');
 }
 
-function switchKoLevel(levelId) { koLevel = levelId; koWordIdx = 0; renderKorean(); }
-
 function nextKorean() {
-  const currentWords = koreanWordList.filter(w => w.level === koLevel);
-  if (currentWords.length === 0) return;
-  koWordIdx = (koWordIdx + 1) % currentWords.length;
+  if (koreanWordList.length === 0) return;
+  koWordIdx = (koWordIdx + 1) % koreanWordList.length;
   renderKorean();
 }
 
 function markKoreanLearned() {
-  const currentWords = koreanWordList.filter(w => w.level === koLevel);
-  if (currentWords.length === 0) return;
-  const w = currentWords[koWordIdx];
+  if (koreanWordList.length === 0) return;
+  const w = koreanWordList[koWordIdx];
   if (db.learnedKorean.find(x => x.w === w.w)) { toast('已学过'); return; }
-  db.learnedKorean.push({w:w.w, m:w.m, level:w.level, date:todayStr()});
+  db.learnedKorean.push({w:w.w, m:w.m, date:todayStr()});
   saveDB();
   toast(`已掌握 "${w.w}"`);
   nextKorean();
 }
 
 function speakKorean() {
-  const currentWords = koreanWordList.filter(w => w.level === koLevel);
-  if (currentWords.length === 0) return;
-  const w = currentWords[koWordIdx];
+  if (koreanWordList.length === 0) return;
+  const w = koreanWordList[koWordIdx];
   if ('speechSynthesis' in window) {
     const u = new SpeechSynthesisUtterance(w.w);
     u.lang = 'ko-KR'; u.rate = 0.75;
@@ -1438,10 +1426,20 @@ function speakKorean() {
   }
 }
 
+function speakKoreanSentence() {
+  if (koreanWordList.length === 0) return;
+  const w = koreanWordList[koWordIdx];
+  if ('speechSynthesis' in window) {
+    const u = new SpeechSynthesisUtterance(w.e.replace(/\(.*?\)/g, '').trim());
+    u.lang = 'ko-KR'; u.rate = 0.8;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  }
+}
+
 function startKoreanDictation() {
-  const currentWords = koreanWordList.filter(w => w.level === koLevel);
-  if (currentWords.length === 0) return;
-  const w = currentWords[koWordIdx];
+  if (koreanWordList.length === 0) return;
+  const w = koreanWordList[koWordIdx];
   document.getElementById('dictationTitle').textContent = '✍️ 韩语默写';
   document.getElementById('dictationWord').value = w.w;
   document.getElementById('dictationLang').value = 'ko-KR';
