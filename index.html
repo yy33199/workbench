@@ -65,6 +65,12 @@ body {
 .dashboard-header .time-block {}
 .dashboard-header .time-block .time { font-size: 36px; font-weight: 700; color: var(--pink5); letter-spacing: -1px; }
 .dashboard-header .time-block .date { font-size: 13px; color: var(--text2); margin-top: 2px; }
+/* 全局按钮样式 - 放大方便点击 */
+.checkin-btn {
+  color: white; border: none; padding: 12px 20px; border-radius: 22px;
+  font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  min-height: 44px; display: inline-flex; align-items: center; justify-content: center;
+}
 .dashboard-header .checkin-btn {
   background: linear-gradient(135deg, var(--pink4), var(--pink5));
   color: white; border: none; padding: 10px 18px; border-radius: 20px;
@@ -384,9 +390,9 @@ body {
 <div class="page" id="page-study">
   <div class="time" style="font-size:22px;font-weight:700;color:var(--pink5);margin-bottom:12px;">📚 学习</div>
   <div style="display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;">
-    <button class="checkin-btn" style="padding:6px 12px;font-size:12px;" onclick="switchStudy('tax')" id="btnTax">税务</button>
-    <button class="checkin-btn" style="padding:6px 12px;font-size:12px;background:var(--purple);" onclick="switchStudy('practice')" id="btnPractice">实操</button>
-    <button class="checkin-btn" style="padding:6px 12px;font-size:12px;background:var(--blue);" onclick="switchStudy('podcast')" id="btnPodcast">演讲访谈</button>
+    <button class="checkin-btn" style="padding:10px 16px;font-size:14px;" onclick="switchStudy('tax')" id="btnTax">税务</button>
+    <button class="checkin-btn" style="padding:10px 16px;font-size:14px;background:var(--purple);" onclick="switchStudy('practice')" id="btnPractice">实操</button>
+    <button class="checkin-btn" style="padding:10px 16px;font-size:14px;background:var(--blue);" onclick="switchStudy('podcast')" id="btnPodcast">演讲访谈</button>
   </div>
   <div id="studyContent"></div>
 </div>
