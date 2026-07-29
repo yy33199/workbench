@@ -10,6 +10,7 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <meta name="mobile-web-app-capable" content="yes">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
 <title>我的工作台</title>
 <style>
 :root {
@@ -27,7 +28,7 @@
 }
 * { margin:0; padding:0; box-sizing:border-box; }
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
   background: var(--bg); color: var(--text); min-height: 100vh;
   -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
   display: flex;
@@ -413,31 +414,67 @@ body {
 <!-- ===== English ===== -->
 <div class="page" id="page-english">
   <div class="time" style="font-size:22px;font-weight:700;color:var(--pink5);margin-bottom:6px;">🔤 英语学习</div>
-  <div class="level-tabs" id="enLevelTabs"></div>
-  <div class="word-card" id="wordCard"></div>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;">
-    <button class="checkin-btn" style="background:var(--pink5);" onclick="nextWord()">▶ 下一个</button>
-    <button class="checkin-btn" style="background:var(--green);" onclick="markLearned()">✓ 已掌握</button>
-    <button class="checkin-btn" style="background:var(--blue);" onclick="speakWord()">🔊 听我读</button>
-    <button class="checkin-btn" style="background:var(--purple);" onclick="startDictation()">✍️ 默写</button>
+  <div style="display:flex;gap:8px;margin-bottom:12px;">
+    <button class="checkin-btn" style="flex:1;" id="enTabWord" onclick="switchEnTab('word')">📖 单词</button>
+    <button class="checkin-btn" style="flex:1;background:var(--text3);" id="enTabSentence" onclick="switchEnTab('sentence')">📝 句子</button>
   </div>
-  <div class="section-title">已学单词 <span id="learnedCount" style="font-size:12px;color:var(--text2);">0</span></div>
-  <div id="learnedList" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+  <div id="enWordSection">
+    <div class="level-tabs" id="enLevelTabs"></div>
+    <div class="word-card" id="wordCard"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;">
+      <button class="checkin-btn" style="background:var(--pink5);" onclick="nextWord()">▶ 下一个</button>
+      <button class="checkin-btn" style="background:var(--green);" onclick="markLearned()">✓ 已掌握</button>
+      <button class="checkin-btn" style="background:var(--blue);" onclick="speakWord()">🔊 听我读</button>
+      <button class="checkin-btn" style="background:var(--purple);" onclick="startDictation()">✍️ 默写</button>
+    </div>
+    <div class="section-title">已学单词 <span id="learnedCount" style="font-size:12px;color:var(--text2);">0</span></div>
+    <div id="learnedList" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+  </div>
+  <div id="enSentenceSection" style="display:none;">
+    <div class="level-tabs" id="enSentLevelTabs"></div>
+    <div class="word-card" id="enSentCard"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;">
+      <button class="checkin-btn" style="background:var(--pink5);" onclick="nextEnSentence()">▶ 下一个</button>
+      <button class="checkin-btn" style="background:var(--green);" onclick="markEnSentLearned()">✓ 已掌握</button>
+      <button class="checkin-btn" style="background:var(--blue);" onclick="speakEnSentence()">🔊 听我读</button>
+      <button class="checkin-btn" style="background:var(--purple);" onclick="startEnSentDictation()">✍️ 默写</button>
+    </div>
+    <div class="section-title">已学句子 <span id="enSentLearnedCount" style="font-size:12px;color:var(--text2);">0</span></div>
+    <div id="enSentLearnedList" style="display:flex;flex-direction:column;gap:6px;"></div>
+  </div>
 </div>
 
 <!-- ===== Korean ===== -->
 <div class="page" id="page-korean">
   <div class="time" style="font-size:22px;font-weight:700;color:var(--pink5);margin-bottom:6px;">🇰🇷 韩语学习</div>
-  <div class="level-tabs" id="koLevelTabs"></div>
-  <div class="word-card" id="koWordCard"></div>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;">
-    <button class="checkin-btn" style="background:var(--pink5);" onclick="nextKorean()">▶ 下一个</button>
-    <button class="checkin-btn" style="background:var(--green);" onclick="markKoreanLearned()">✓ 已掌握</button>
-    <button class="checkin-btn" style="background:var(--blue);" onclick="speakKorean()">🔊 听我读</button>
-    <button class="checkin-btn" style="background:var(--purple);" onclick="startKoreanDictation()">✍️ 默写</button>
+  <div style="display:flex;gap:8px;margin-bottom:12px;">
+    <button class="checkin-btn" style="flex:1;" id="koTabWord" onclick="switchKoTab('word')">📖 单词</button>
+    <button class="checkin-btn" style="flex:1;background:var(--text3);" id="koTabSentence" onclick="switchKoTab('sentence')">📝 句子</button>
   </div>
-  <div class="section-title">已学单词 <span id="koLearnedCount" style="font-size:12px;color:var(--text2);">0</span></div>
-  <div id="koLearnedList" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+  <div id="koWordSection">
+    <div class="level-tabs" id="koLevelTabs"></div>
+    <div class="word-card" id="koWordCard"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;">
+      <button class="checkin-btn" style="background:var(--pink5);" onclick="nextKorean()">▶ 下一个</button>
+      <button class="checkin-btn" style="background:var(--green);" onclick="markKoreanLearned()">✓ 已掌握</button>
+      <button class="checkin-btn" style="background:var(--blue);" onclick="speakKorean()">🔊 听我读</button>
+      <button class="checkin-btn" style="background:var(--purple);" onclick="startKoreanDictation()">✍️ 默写</button>
+    </div>
+    <div class="section-title">已学单词 <span id="koLearnedCount" style="font-size:12px;color:var(--text2);">0</span></div>
+    <div id="koLearnedList" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+  </div>
+  <div id="koSentenceSection" style="display:none;">
+    <div class="level-tabs" id="koSentLevelTabs"></div>
+    <div class="word-card" id="koSentCard"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;">
+      <button class="checkin-btn" style="background:var(--pink5);" onclick="nextKoSentence()">▶ 下一个</button>
+      <button class="checkin-btn" style="background:var(--green);" onclick="markKoSentLearned()">✓ 已掌握</button>
+      <button class="checkin-btn" style="background:var(--blue);" onclick="speakKoSentence()">🔊 听我读</button>
+      <button class="checkin-btn" style="background:var(--purple);" onclick="startKoSentDictation()">✍️ 默写</button>
+    </div>
+    <div class="section-title">已学句子 <span id="koSentLearnedCount" style="font-size:12px;color:var(--text2);">0</span></div>
+    <div id="koSentLearnedList" style="display:flex;flex-direction:column;gap:6px;"></div>
+  </div>
 </div>
 
 <!-- ===== Account ===== -->
@@ -1462,36 +1499,674 @@ function playDictationAudio() {
   }
 }
 
-function checkDictation() {
-  const correct = document.getElementById('dictationWord').value.trim();
-  const lang = document.getElementById('dictationLang').value;
-  let userInput = document.getElementById('dictationInput').value.trim();
 
-  if (lang === 'en-US') {
-    userInput = userInput.toLowerCase();
-  }
-
-  const isCorrect = lang === 'en-US'
-    ? userInput === correct.toLowerCase()
-    : userInput === correct;
-
-  const resultEl = document.getElementById('dictationResult');
-  resultEl.style.display = 'block';
-
-  if (isCorrect) {
-    resultEl.className = 'dictation-result correct';
-    resultEl.textContent = `✅ 正确！答案就是 "${correct}"`;
-    setTimeout(() => closeDictation(), 2000);
-  } else {
-    resultEl.className = 'dictation-result wrong';
-    resultEl.textContent = `❌ 不对哦，正确答案是 "${correct}"`;
-    setTimeout(() => playDictationAudio(), 1000);
-  }
-}
 
 function closeDictation() {
   document.getElementById('dictationModal').classList.remove('show');
 }
+
+// ============================================================
+// sentences.js — 英语/韩语句子模块
+// 注意：需要在 initDB() 中添加：
+// learnedEnSentences: [],
+// learnedKoSentences: [],
+// ============================================================
+
+// ============================================================
+// 1. 英语句子数据
+// ============================================================
+
+const EN_SENT_LEVELS = [
+  { id: 'g6', name: '六年级', emoji: '📚' },
+  { id: 'g7', name: '初一', emoji: '📖' },
+  { id: 'g8', name: '初二', emoji: '📝' },
+  { id: 'g9', name: '初三', emoji: '✏️' },
+  { id: 'g10', name: '高一', emoji: '🎓' },
+  { id: 'g11', name: '高二', emoji: '🏛️' },
+  { id: 'g12', name: '高三', emoji: '🎯' },
+];
+
+const EN_SENTENCES = [
+  // g6 — 六年级 (18句)
+  {text:'I have a new book.', trans:'我有一本新书。', level:'g6'},
+  {text:'She likes playing the piano.', trans:'她喜欢弹钢琴。', level:'g6'},
+  {text:'He goes to school by bus.', trans:'他乘公共汽车去上学。', level:'g6'},
+  {text:'We are good friends.', trans:'我们是好朋友。', level:'g6'},
+  {text:'My father is a doctor.', trans:'我的爸爸是一名医生。', level:'g6'},
+  {text:'The cat is on the chair.', trans:'猫在椅子上。', level:'g6'},
+  {text:'I can swim very well.', trans:'我游泳游得很好。', level:'g6'},
+  {text:'They play football every day.', trans:'他们每天踢足球。', level:'g6'},
+  {text:'This is my pencil.', trans:'这是我的铅笔。', level:'g6'},
+  {text:'What is your name?', trans:'你叫什么名字？', level:'g6'},
+  {text:'I like eating apples.', trans:'我喜欢吃苹果。', level:'g6'},
+  {text:'The sky is blue.', trans:'天空是蓝色的。', level:'g6'},
+  {text:'She has long hair.', trans:'她有长头发。', level:'g6'},
+  {text:'We have English class on Monday.', trans:'我们星期一有英语课。', level:'g6'},
+  {text:'He is reading a storybook.', trans:'他正在读一本故事书。', level:'g6'},
+  {text:'My birthday is in May.', trans:'我的生日在五月。', level:'g6'},
+  {text:'The dog is running fast.', trans:'狗跑得很快。', level:'g6'},
+  {text:'I want to be a teacher.', trans:'我想成为一名老师。', level:'g6'},
+
+  // g7 — 初一 (18句)
+  {text:'My mother is cooking dinner in the kitchen.', trans:'我的妈妈正在厨房里做晚饭。', level:'g7'},
+  {text:'I usually get up at six thirty in the morning.', trans:'我通常早上六点半起床。', level:'g7'},
+  {text:'There are many books on the shelf.', trans:'书架上有很多书。', level:'g7'},
+  {text:'How do you go to school every day?', trans:'你每天怎么去上学？', level:'g7'},
+  {text:'They are playing basketball on the playground.', trans:'他们正在操场上打篮球。', level:'g7'},
+  {text:'The students are listening to the teacher carefully.', trans:'学生们正在认真地听老师讲课。', level:'g7'},
+  {text:'She is wearing a red dress today.', trans:'她今天穿着一条红色的裙子。', level:'g7'},
+  {text:'We have four classes in the morning.', trans:'我们早上有四节课。', level:'g7'},
+  {text:'My brother is doing his homework now.', trans:'我的弟弟正在做作业。', level:'g7'},
+  {text:'It is raining outside, so take an umbrella.', trans:'外面在下雨，所以带把伞。', level:'g7'},
+  {text:'The library opens at nine o\'clock.', trans:'图书馆九点开门。', level:'g7'},
+  {text:'I am learning how to play the guitar.', trans:'我正在学习弹吉他。', level:'g7'},
+  {text:'What are you doing this weekend?', trans:'你这个周末在做什么？', level:'g7'},
+  {text:'She often helps her mother with housework.', trans:'她经常帮妈妈做家务。', level:'g7'},
+  {text:'Our school is big and beautiful.', trans:'我们的学校又大又漂亮。', level:'g7'},
+  {text:'He is talking with his friend on the phone.', trans:'他正在和朋友打电话。', level:'g7'},
+  {text:'The children are singing and dancing happily.', trans:'孩子们正在快乐地唱歌跳舞。', level:'g7'},
+  {text:'I want to buy some fresh fruit at the market.', trans:'我想在市场买一些新鲜的水果。', level:'g7'},
+
+  // g8 — 初二 (18句)
+  {text:'Yesterday I went to the park with my friends.', trans:'昨天我和朋友们去了公园。', level:'g8'},
+  {text:'She was doing her homework when I called her.', trans:'我给她打电话时她正在做作业。', level:'g8'},
+  {text:'This book is more interesting than that one.', trans:'这本书比那本更有趣。', level:'g8'},
+  {text:'He is the tallest boy in our class.', trans:'他是我们班最高的男孩。', level:'g8'},
+  {text:'I have lived here for three years.', trans:'我已经在这里住了三年了。', level:'g8'},
+  {text:'They were watching TV when the lights went out.', trans:'灯灭的时候他们正在看电视。', level:'g8'},
+  {text:'My sister is older than me, but I am taller.', trans:'我的姐姐比我大，但我比她高。', level:'g8'},
+  {text:'We visited the museum last Sunday.', trans:'我们上个星期天参观了博物馆。', level:'g8'},
+  {text:'He bought a new computer yesterday.', trans:'他昨天买了一台新电脑。', level:'g8'},
+  {text:'The weather was cold, so we stayed at home.', trans:'天气很冷，所以我们待在家里。', level:'g8'},
+  {text:'I did not go to school because I was sick.', trans:'我没有去上学因为我生病了。', level:'g8'},
+  {text:'She finished her homework before dinner.', trans:'她在晚饭前完成了作业。', level:'g8'},
+  {text:'This problem is more difficult than I thought.', trans:'这个问题比我想的要难。', level:'g8'},
+  {text:'They had a great time at the party last night.', trans:'他们昨晚在派对上玩得很开心。', level:'g8'},
+  {text:'I was reading a novel when he came in.', trans:'他进来的时候我正在读小说。', level:'g8'},
+  {text:'The train arrived ten minutes late.', trans:'火车晚到了十分钟。', level:'g8'},
+  {text:'She speaks English better than her brother.', trans:'她英语说得比她弟弟好。', level:'g8'},
+  {text:'We will have a test next Monday.', trans:'我们下周一将有一个考试。', level:'g8'},
+
+  // g9 — 初三 (18句)
+  {text:'The bridge was built in 1990.', trans:'这座桥建于1990年。', level:'g9'},
+  {text:'I have never been to Beijing before.', trans:'我以前从未去过北京。', level:'g9'},
+  {text:'This song is often sung by children.', trans:'这首歌经常被孩子们唱起。', level:'g9'},
+  {text:'She has already finished her project.', trans:'她已经完成了她的项目。', level:'g9'},
+  {text:'The letter was sent yesterday afternoon.', trans:'这封信是昨天下午寄出去的。', level:'g9'},
+  {text:'Have you ever been to a foreign country?', trans:'你去过外国吗？', level:'g9'},
+  {text:'English is spoken in many countries around the world.', trans:'世界上许多国家都说英语。', level:'g9'},
+  {text:'The classroom is cleaned every day by the students.', trans:'教室每天由学生们打扫。', level:'g9'},
+  {text:'He has been ill for a week.', trans:'他已经病了一个星期了。', level:'g9'},
+  {text:'This novel was written by a famous author.', trans:'这部小说是由一位著名作家写的。', level:'g9'},
+  {text:'We have learned English for three years.', trans:'我们已经学了三年英语了。', level:'g9'},
+  {text:'The window was broken by the boy yesterday.', trans:'窗户昨天被那个男孩打破了。', level:'g9'},
+  {text:'I have lost my key, so I cannot open the door.', trans:'我丢了钥匙，所以打不开门。', level:'g9'},
+  {text:'The work must be finished by Friday.', trans:'这项工作必须在周五前完成。', level:'g9'},
+  {text:'She has been to Shanghai three times.', trans:'她去过上海三次了。', level:'g9'},
+  {text:'Trees are planted every spring in our city.', trans:'每年春天我们的城市都会种树。', level:'g9'},
+  {text:'He has just had his hair cut.', trans:'他刚理了发。', level:'g9'},
+  {text:'The problem has been solved successfully.', trans:'这个问题已经被成功解决了。', level:'g9'},
+
+  // g10 — 高一 (18句)
+  {text:'The man who is standing there is my teacher.', trans:'站在那里的那个人是我的老师。', level:'g10'},
+  {text:'I will never forget the day when I first came to this school.', trans:'我永远不会忘记我第一次来到这所学校的日子。', level:'g10'},
+  {text:'What he said at the meeting surprised everyone.', trans:'他在会上说的话让大家都很吃惊。', level:'g10'},
+  {text:'The book that I borrowed from the library is very interesting.', trans:'我从图书馆借的那本书非常有趣。', level:'g10'},
+  {text:'This is the house where Lu Xun once lived.', trans:'这是鲁迅曾经住过的房子。', level:'g10'},
+  {text:'The reason why he was late is that he missed the bus.', trans:'他迟到的原因是他错过了公共汽车。', level:'g10'},
+  {text:'Do you know the girl whose father is a scientist?', trans:'你认识那个她父亲是科学家的女孩吗？', level:'g10'},
+  {text:'That is exactly what I want to say.', trans:'那正是我想说的。', level:'g10'},
+  {text:'The teacher asked me why I was late again.', trans:'老师问我为什么又迟到了。', level:'g10'},
+  {text:'Anyone who wants to join the club should sign up here.', trans:'任何想加入俱乐部的人应该在这里报名。', level:'g10'},
+  {text:'Whether we will go camping depends on the weather.', trans:'我们是否去露营取决于天气。', level:'g10'},
+  {text:'The movie that we watched last night was exciting.', trans:'我们昨晚看的电影很刺激。', level:'g10'},
+  {text:'I still remember the place where we met for the first time.', trans:'我仍然记得我们第一次见面的地方。', level:'g10'},
+  {text:'She is the most beautiful girl that I have ever seen.', trans:'她是我见过的最漂亮的女孩。', level:'g10'},
+  {text:'It is well known that the earth goes around the sun.', trans:'众所周知，地球绕着太阳转。', level:'g10'},
+  {text:'The fact that he passed the exam made his parents happy.', trans:'他通过了考试这个事实让他的父母很高兴。', level:'g10'},
+  {text:'The old man whom we helped yesterday was very grateful.', trans:'我们昨天帮助的那位老人非常感激。', level:'g10'},
+  {text:'Nobody knows what happened to him yesterday.', trans:'没有人知道他昨天发生了什么事。', level:'g10'},
+
+  // g11 — 高二 (17句)
+  {text:'If I were you, I would not do that.', trans:'如果我是你，我不会那样做。', level:'g11'},
+  {text:'Had I known the truth, I would have told you earlier.', trans:'如果我早知道真相，我就早点告诉你了。', level:'g11'},
+  {text:'Not until he finished his homework did he go out to play.', trans:'直到完成作业他才出去玩。', level:'g11'},
+  {text:'Were it not for your help, I would not have succeeded.', trans:'要不是你的帮助，我就不会成功。', level:'g11'},
+  {text:'Only when you work hard can you achieve your dreams.', trans:'只有努力工作你才能实现梦想。', level:'g11'},
+  {text:'Never have I seen such a beautiful sunset.', trans:'我从未见过如此美丽的日落。', level:'g11'},
+  {text:'Not only does he study hard, but he also helps others.', trans:'他不仅学习努力，而且帮助别人。', level:'g11'},
+  {text:'If he had come earlier, he would have met her.', trans:'如果他早点来，他就能见到她了。', level:'g11'},
+  {text:'Seldom do we have a chance like this.', trans:'我们很少有这样的机会。', level:'g11'},
+  {text:'It is high time that we took action to protect the environment.', trans:'是我们采取行动保护环境的时候了。', level:'g11'},
+  {text:'Were I in your position, I would accept the offer.', trans:'如果我处在你的位置，我会接受这个提议。', level:'g11'},
+  {text:'No sooner had he arrived than the meeting began.', trans:'他一到会议就开始了。', level:'g11'},
+  {text:'If it had not rained, we would have gone hiking.', trans:'如果不下雨，我们就去远足了。', level:'g11'},
+  {text:'Little did he know that his life was about to change.', trans:'他几乎不知道他的生活即将改变。', level:'g11'},
+  {text:'Hardly had I sat down when the phone rang.', trans:'我刚坐下电话就响了。', level:'g11'},
+  {text:'I wish I had studied harder when I was young.', trans:'我真希望年轻时学习更努力些。', level:'g11'},
+  {text:'Only by practicing every day can you master the language.', trans:'只有每天练习你才能掌握这门语言。', level:'g11'},
+
+  // g12 — 高三 (17句)
+  {text:'Not until he finished his homework did he go out to play.', trans:'直到完成作业他才出去玩。', level:'g12'},
+  {text:'It was in the library that I met my best friend for the first time.', trans:'正是在图书馆里我第一次遇见了我最好的朋友。', level:'g12'},
+  {text:'What matters most is not what we have but who we are.', trans:'最重要的不是我们拥有什么，而是我们是谁。', level:'g12'},
+  {text:'However difficult the task may be, we will never give up.', trans:'无论任务有多困难，我们决不放弃。', level:'g12'},
+  {text:'The harder you work, the more progress you will make.', trans:'你越努力，进步就越大。', level:'g12'},
+  {text:'It is generally believed that reading widely can broaden our horizons.', trans:'人们普遍认为广泛阅读可以开阔我们的视野。', level:'g12'},
+  {text:'Only when we realize the importance of health can we live a better life.', trans:'只有当我们意识到健康的重要性时，我们才能过上更好的生活。', level:'g12'},
+  {text:'There is no doubt that education plays a vital role in our society.', trans:'毫无疑问，教育在我们的社会中起着至关重要的作用。', level:'g12'},
+  {text:'It was not until the last moment that he changed his mind.', trans:'直到最后一刻他才改变了主意。', level:'g12'},
+  {text:'Such is the power of words that they can change a person\'s life.', trans:'语言的力量如此之大，以至于它们能改变一个人的一生。', level:'g12'},
+  {text:'Whatever you choose to do, make sure you do it with passion.', trans:'无论你选择做什么，确保带着热情去做。', level:'g12'},
+  {text:'The reason for his success lies in the fact that he never stops learning.', trans:'他成功的原因在于他从不停止学习。', level:'g12'},
+  {text:'Were it not for the Internet, our lives would be very different.', trans:'要不是互联网，我们的生活将大不相同。', level:'g12'},
+  {text:'It is essential that every student develop good study habits.', trans:'每个学生养成良好学习习惯是必不可少的。', level:'g12'},
+  {text:'Gone are the days when people had to write letters to communicate.', trans:'人们不得不写信交流的日子一去不复返了。', level:'g12'},
+  {text:'Not only should we acquire knowledge, but we should also apply it.', trans:'我们不仅应该获取知识，还应该应用知识。', level:'g12'},
+  {text:'It is during our darkest moments that we must focus on the light.', trans:'正是在最黑暗的时刻，我们必须关注光明。', level:'g12'},
+];
+
+// ============================================================
+// 2. 韩语句子数据
+// ============================================================
+
+const KO_SENT_LEVELS = [
+  { id: 'topik1', name: 'TOPIK 1级', emoji: '🟢' },
+  { id: 'topik2', name: 'TOPIK 2级', emoji: '🟡' },
+  { id: 'topik3', name: 'TOPIK 3级', emoji: '🟠' },
+  { id: 'topik4', name: 'TOPIK 4级', emoji: '🔴' },
+];
+
+const KO_SENTENCES = [
+  // topik1 — 基础 (18句)
+  {text:'안녕하세요. 만나서 반갑습니다.', trans:'你好，很高兴见到你。', level:'topik1'},
+  {text:'이것은 책입니다.', trans:'这是一本书。', level:'topik1'},
+  {text:'저는 학생입니다.', trans:'我是学生。', level:'topik1'},
+  {text:'이름이 무엇입니까?', trans:'你叫什么名字？', level:'topik1'},
+  {text:'사과를 먹습니다.', trans:'吃苹果。', level:'topik1'},
+  {text:'물을 마십니다.', trans:'喝水。', level:'topik1'},
+  {text:'학교에 갑니다.', trans:'去学校。', level:'topik1'},
+  {text:'집에 있습니다.', trans:'在家里。', level:'topik1'},
+  {text:'친구를 만납니다.', trans:'见朋友。', level:'topik1'},
+  {text:'책을 읽습니다.', trans:'读书。', level:'topik1'},
+  {text:'음악을 듣습니다.', trans:'听音乐。', level:'topik1'},
+  {text:'오늘은 월요일입니다.', trans:'今天是星期一。', level:'topik1'},
+  {text:'이것은 펜입니까?', trans:'这是笔吗？', level:'topik1'},
+  {text:'네, 그렇습니다.', trans:'是的，是那样的。', level:'topik1'},
+  {text:'아니요, 아닙니다.', trans:'不，不是的。', level:'topik1'},
+  {text:'감사합니다.', trans:'谢谢。', level:'topik1'},
+  {text:'어디에 있습니까?', trans:'在哪里？', level:'topik1'},
+  {text:'잘 지내세요?', trans:'你好吗？', level:'topik1'},
+
+  // topik2 — 日常生活 (18句)
+  {text:'오늘 날씨가 정말 좋네요.', trans:'今天天气真好。', level:'topik2'},
+  {text:'저는 매일 아침 7시에 일어납니다.', trans:'我每天早上七点起床。', level:'topik2'},
+  {text:'주말에 친구와 함께 영화를 봤습니다.', trans:'周末和朋友一起看了电影。', level:'topik2'},
+  {text:'이 식당 음식은 정말 맛있어요.', trans:'这家餐厅的饭菜真的很好吃。', level:'topik2'},
+  {text:'한국어를 조금 할 수 있습니다.', trans:'我会说一点韩语。', level:'topik2'},
+  {text:'지금 시장에서 과일을 사고 있습니다.', trans:'现在正在市场买水果。', level:'topik2'},
+  {text:'내일 도서관에서 공부할 예정입니다.', trans:'明天打算在图书馆学习。', level:'topik2'},
+  {text:'언제 한국에 오셨어요?', trans:'你什么时候来韩国的？', level:'topik2'},
+  {text:'커피 한 잔 주문하겠습니다.', trans:'我要点一杯咖啡。', level:'topik2'},
+  {text:'회사까지 지하철로 30분 걸립니다.', trans:'坐地铁到公司需要30分钟。', level:'topik2'},
+  {text:'이 옷은 너무 비싸요.', trans:'这件衣服太贵了。', level:'topik2'},
+  {text:'좀 더 싼 것은 없습니까?', trans:'没有更便宜的吗？', level:'topik2'},
+  {text:'다음 주에 시험이 있어서 열심히 공부하고 있습니다.', trans:'下周有考试，正在努力学习。', level:'topik2'},
+  {text:'부모님께 전화를 드렸습니다.', trans:'给父母打了电话。', level:'topik2'},
+  {text:'길을 잘 모르겠어요. 좀 가르쳐 주세요.', trans:'我不认识路，请告诉我一下。', level:'topik2'},
+  {text:'불고기 2인분 주세요.', trans:'请给我两人份的烤肉。', level:'topik2'},
+  {text:'요즘 한국 드라마를 좋아합니다.', trans:'最近喜欢看韩剧。', level:'topik2'},
+  {text:'주말마다 운동을 하러 갑니다.', trans:'每个周末都去运动。', level:'topik2'},
+
+  // topik3 — 社交/旅行 (17句)
+  {text:'한국어를 공부한 지 1년이 되었습니다.', trans:'学习韩语已经一年了。', level:'topik3'},
+  {text:'이 식당은 음식이 맛있고 서비스도 좋습니다.', trans:'这家餐厅饭菜好吃，服务也好。', level:'topik3'},
+  {text:'서울 여행은 정말 즐거웠어요.', trans:'首尔旅行真的很愉快。', level:'topik3'},
+  {text:'비행기 표를 미리 예약하는 것이 좋습니다.', trans:'最好提前预订机票。', level:'topik3'},
+  {text:'지난번에 갔을 때 너무 추웠어요.', trans:'上次去的时候太冷了。', level:'topik3'},
+  {text:'한국 전통 문화에 관심이 많습니다.', trans:'我对韩国传统文化很感兴趣。', level:'topik3'},
+  {text:'한국 친구 덕분에 한국어 실력이 늘었어요.', trans:'多亏了韩国朋友，我的韩语水平提高了。', level:'topik3'},
+  {text:'이번 주말에 한강공원에 가려고 합니다.', trans:'这个周末打算去汉江公园。', level:'topik3'},
+  {text:'처음에는 한국 음식이 조금 짰지만 지금은 익숙해졌어요.', trans:'一开始觉得韩食有点咸，但现在习惯了。', level:'topik3'},
+  {text:'민박을 예약했는데 정말 깨끗하고 편안했어요.', trans:'预订了民宿，真的又干净又舒适。', level:'topik3'},
+  {text:'한국에서 살면서 가장 힘든 것은 언어 장벽이었습니다.', trans:'在韩国生活最困难的是语言障碍。', level:'topik3'},
+  {text:'이웃분들이 너무 친절해서 감동했어요.', trans:'邻居们太亲切了，让我很感动。', level:'topik3'},
+  {text:'여권을 잃어버려서 경찰서에 신고했어요.', trans:'丢了护照，去警察局报了案。', level:'topik3'},
+  {text:'공항에서 세관 신고를 해야 합니다.', trans:'在机场需要做海关申报。', level:'topik3'},
+  {text:'한국의 사계절은 아름답지만 가을이 가장 좋아요.', trans:'韩国的四季很美，但最喜欢秋天。', level:'topik3'},
+  {text:'언어 교환 파티에 가면 새로운 친구를 사귈 수 있어요.', trans:'去语言交换派对就能交到新朋友。', level:'topik3'},
+  {text:'김치 만들기 체험을 하러 전주에 갔어요.', trans:'去全州体验了制作泡菜。', level:'topik3'},
+
+  // topik4 — 工作/学术 (17句)
+  {text:'회의에서 중요한 결정이 내려졌습니다.', trans:'会议中做出了重要决定。', level:'topik4'},
+  {text:'이 연구는 환경 보호에 큰 기여를 할 것입니다.', trans:'这项研究将对环境保护做出巨大贡献。', level:'topik4'},
+  {text:'경제 발전과 환경 보전 사이의 균형이 필요합니다.', trans:'需要在经济发展和环境保护之间取得平衡。', level:'topik4'},
+  {text:'이번 프로젝트의 성공은 팀워크 덕분입니다.', trans:'这次项目的成功多亏了团队合作。', level:'topik4'},
+  {text:'보고서를 제출하기 전에 다시 한번 검토해야 합니다.', trans:'在提交报告前需要再检查一次。', level:'topik4'},
+  {text:'회사의 새로운 정책에 대해 직원들의 의견이 다양합니다.', trans:'员工们对公司的新政策有不同意见。', level:'topik4'},
+  {text:'전문가들은 인공지능이 노동 시장에 큰 영향을 미칠 것으로 전망하고 있습니다.', trans:'专家们预测人工智能将对劳动力市场产生重大影响。', level:'topik4'},
+  {text:'실험 결과를 분석한 결과 가설이 입증되었습니다.', trans:'分析实验结果后，假设被证实了。', level:'topik4'},
+  {text:'이번 분기 실적이 예상보다 좋게 나타났습니다.', trans:'本季度的业绩比预期好。', level:'topik4'},
+  {text:'지속 가능한 발전을 위해서는 혁신적인 기술이 필수적입니다.', trans:'为了可持续发展，创新技术是必不可少的。', level:'topik4'},
+  {text:'회의 참석자들은 안건에 대해 심도 있는 논의를 진행했습니다.', trans:'与会者就议题进行了深入讨论。', level:'topik4'},
+  {text:'데이터를 기반으로 한 의사 결정이 점점 중요해지고 있습니다.', trans:'基于数据的决策变得越来越重要。', level:'topik4'},
+  {text:'예산 삭감으로 인해 여러 프로젝트가 연기되었습니다.', trans:'由于预算削减，多个项目被推迟了。', level:'topik4'},
+  {text:'이 논문은 학술지에 게재되어 큰 반향을 일으켰습니다.', trans:'这篇论文发表在学术期刊上，引起了很大反响。', level:'topik4'},
+  {text:'기업의 사회적 책임이 점점 더 강조되고 있습니다.', trans:'企业的社会责任越来越受到强调。', level:'topik4'},
+  {text:'신기술 도입에 따른 문제점을 체계적으로 분석했습니다.', trans:'系统地分析了引进新技术后的问题。', level:'topik4'},
+  {text:'국제 협력을 통해 글로벌 문제를 해결해야 한다는 목소리가 커지고 있습니다.', trans:'通过国际合作解决全球性问题的呼声越来越高。', level:'topik4'},
+];
+
+// ============================================================
+// 3. Tab 切换函数
+// ============================================================
+
+let enTab = 'word';
+function switchEnTab(tab) {
+  enTab = tab;
+  document.getElementById('enWordSection').style.display = tab === 'word' ? '' : 'none';
+  document.getElementById('enSentenceSection').style.display = tab === 'sentence' ? '' : 'none';
+  document.getElementById('enTabWord').style.background = tab === 'word' ? 'var(--pink5)' : 'var(--text3)';
+  document.getElementById('enTabSentence').style.background = tab === 'sentence' ? 'var(--pink5)' : 'var(--text3)';
+  if (tab === 'sentence') renderEnSentences();
+}
+
+let koTab = 'word';
+function switchKoTab(tab) {
+  koTab = tab;
+  document.getElementById('koWordSection').style.display = tab === 'word' ? '' : 'none';
+  document.getElementById('koSentenceSection').style.display = tab === 'sentence' ? '' : 'none';
+  document.getElementById('koTabWord').style.background = tab === 'word' ? 'var(--pink5)' : 'var(--text3)';
+  document.getElementById('koTabSentence').style.background = tab === 'sentence' ? 'var(--pink5)' : 'var(--text3)';
+  if (tab === 'sentence') renderKoSentence();
+}
+
+// ============================================================
+// 4. 英语句子渲染和操作函数
+// ============================================================
+
+let curEnSentLevel = 'g6';
+let curEnSentIdx = 0;
+
+function getEnSentByLevel(level) {
+  return EN_SENTENCES.filter(s => s.level === level);
+}
+
+function renderEnSentences() {
+  var html = '';
+  // 级别标签
+  html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">';
+  EN_SENT_LEVELS.forEach(function(lv) {
+    var active = lv.id === curEnSentLevel;
+    html += '<span onclick="switchEnSentLevel(\'' + lv.id + '\')" '
+      + 'style="cursor:pointer;padding:6px 14px;border-radius:20px;font-size:13px;'
+      + 'background:' + (active ? 'var(--pink5)' : 'var(--bg2)') + ';'
+      + 'color:' + (active ? 'white' : 'var(--text2)') + ';"'
+      + '>' + lv.emoji + ' ' + lv.name + '</span>';
+  });
+  html += '</div>';
+
+  // 当前句子卡片
+  var sents = getEnSentByLevel(curEnSentLevel);
+  if (curEnSentIdx >= sents.length) curEnSentIdx = 0;
+  var s = sents[curEnSentIdx];
+  if (!s) return;
+  var levelInfo = EN_SENT_LEVELS.find(function(l){return l.id===curEnSentLevel;});
+
+  // 检查是否已掌握
+  var learned = db.learnedEnSentences.some(function(l){
+    return l.text === s.text && l.level === s.level;
+  });
+
+  html += '<div style="background:var(--bg2);border-radius:16px;padding:24px;margin-bottom:16px;">';
+  html += '<div style="font-size:12px;color:var(--text3);margin-bottom:12px;">' + (levelInfo ? levelInfo.emoji + ' ' + levelInfo.name : '') + ' · ' + (curEnSentIdx+1) + '/' + sents.length + '</div>';
+  html += '<div style="font-size:22px;font-weight:600;line-height:1.5;margin-bottom:12px;color:var(--text1);">' + s.text + '</div>';
+  html += '<div style="font-size:15px;color:var(--text3);line-height:1.5;">' + s.trans + '</div>';
+  html += '</div>';
+
+  // 操作按钮
+  html += '<div style="display:flex;gap:10px;flex-wrap:wrap;">';
+  html += '<button onclick="speakEnSentence()" style="flex:1;min-width:80px;padding:12px 0;border:none;border-radius:12px;background:var(--pink5);color:white;font-size:14px;cursor:pointer;">🔊 朗读</button>';
+  html += '<button onclick="startEnSentDictation()" style="flex:1;min-width:80px;padding:12px 0;border:none;border-radius:12px;background:var(--bg2);color:var(--text1);font-size:14px;cursor:pointer;">✍️ 默写</button>';
+  html += '<button onclick="markEnSentLearned()" style="flex:1;min-width:80px;padding:12px 0;border:none;border-radius:12px;background:' + (learned ? 'var(--green)' : 'var(--bg2)') + ';color:' + (learned ? 'white' : 'var(--text1)') + ';font-size:14px;cursor:pointer;">' + (learned ? '✓ 已掌握' : '✓ 掌握') + '</button>';
+  html += '<button onclick="nextEnSentence()" style="flex:1;min-width:80px;padding:12px 0;border:none;border-radius:12px;background:var(--bg2);color:var(--text1);font-size:14px;cursor:pointer;">→ 下一个</button>';
+  html += '</div>';
+
+  document.getElementById('enSentenceSection').innerHTML = html;
+}
+
+function switchEnSentLevel(levelId) {
+  curEnSentLevel = levelId;
+  curEnSentIdx = 0;
+  renderEnSentences();
+}
+
+function nextEnSentence() {
+  var sents = getEnSentByLevel(curEnSentLevel);
+  curEnSentIdx = (curEnSentIdx + 1) % sents.length;
+  renderEnSentences();
+}
+
+function markEnSentLearned() {
+  var sents = getEnSentByLevel(curEnSentLevel);
+  var s = sents[curEnSentIdx];
+  if (!s) return;
+  var exists = db.learnedEnSentences.some(function(l){
+    return l.text === s.text && l.level === s.level;
+  });
+  if (!exists) {
+    db.learnedEnSentences.push({
+      text: s.text,
+      trans: s.trans,
+      level: s.level,
+      date: new Date().toISOString()
+    });
+    saveDB();
+  }
+  renderEnSentences();
+}
+
+function speakEnSentence() {
+  var sents = getEnSentByLevel(curEnSentLevel);
+  var s = sents[curEnSentIdx];
+  if (!s) return;
+  if ('speechSynthesis' in window) {
+    var u = new SpeechSynthesisUtterance(s.text);
+    u.lang = 'en-US';
+    u.rate = 0.85;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  }
+}
+
+function startEnSentDictation() {
+  var sents = getEnSentByLevel(curEnSentLevel);
+  var s = sents[curEnSentIdx];
+  if (!s) return;
+  // 播放发音
+  if ('speechSynthesis' in window) {
+    var u = new SpeechSynthesisUtterance(s.text);
+    u.lang = 'en-US';
+    u.rate = 0.85;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  }
+  // 弹出默写弹窗
+  showDictationModal(s.text, s.trans, 'en', function() {
+    // 再播放一次
+    if ('speechSynthesis' in window) {
+      var u2 = new SpeechSynthesisUtterance(s.text);
+      u2.lang = 'en-US';
+      u2.rate = 0.85;
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u2);
+    }
+  });
+}
+
+// ============================================================
+// 5. 韩语句子渲染和操作函数
+// ============================================================
+
+let curKoSentLevel = 'topik1';
+let curKoSentIdx = 0;
+
+function getKoSentByLevel(level) {
+  return KO_SENTENCES.filter(s => s.level === level);
+}
+
+function renderKoSentence() {
+  var html = '';
+  // 级别标签
+  html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">';
+  KO_SENT_LEVELS.forEach(function(lv) {
+    var active = lv.id === curKoSentLevel;
+    html += '<span onclick="switchKoSentence(\'' + lv.id + '\')" '
+      + 'style="cursor:pointer;padding:6px 14px;border-radius:20px;font-size:13px;'
+      + 'background:' + (active ? 'var(--pink5)' : 'var(--bg2)') + ';'
+      + 'color:' + (active ? 'white' : 'var(--text2)') + ';"'
+      + '>' + lv.emoji + ' ' + lv.name + '</span>';
+  });
+  html += '</div>';
+
+  // 当前句子卡片
+  var sents = getKoSentByLevel(curKoSentLevel);
+  if (curKoSentIdx >= sents.length) curKoSentIdx = 0;
+  var s = sents[curKoSentIdx];
+  if (!s) return;
+  var levelInfo = KO_SENT_LEVELS.find(function(l){return l.id===curKoSentLevel;});
+
+  // 检查是否已掌握
+  var learned = db.learnedKoSentences.some(function(l){
+    return l.text === s.text && l.level === s.level;
+  });
+
+  html += '<div style="background:var(--bg2);border-radius:16px;padding:24px;margin-bottom:16px;">';
+  html += '<div style="font-size:12px;color:var(--text3);margin-bottom:12px;">' + (levelInfo ? levelInfo.emoji + ' ' + levelInfo.name : '') + ' · ' + (curKoSentIdx+1) + '/' + sents.length + '</div>';
+  html += '<div style="font-size:22px;font-weight:600;line-height:1.6;margin-bottom:12px;color:var(--text1);">' + s.text + '</div>';
+  html += '<div style="font-size:15px;color:var(--text3);line-height:1.5;">' + s.trans + '</div>';
+  html += '</div>';
+
+  // 操作按钮
+  html += '<div style="display:flex;gap:10px;flex-wrap:wrap;">';
+  html += '<button onclick="speakKoSentence()" style="flex:1;min-width:80px;padding:12px 0;border:none;border-radius:12px;background:var(--pink5);color:white;font-size:14px;cursor:pointer;">🔊 朗读</button>';
+  html += '<button onclick="startKoSentDictation()" style="flex:1;min-width:80px;padding:12px 0;border:none;border-radius:12px;background:var(--bg2);color:var(--text1);font-size:14px;cursor:pointer;">✍️ 默写</button>';
+  html += '<button onclick="markKoSentLearned()" style="flex:1;min-width:80px;padding:12px 0;border:none;border-radius:12px;background:' + (learned ? 'var(--green)' : 'var(--bg2)') + ';color:' + (learned ? 'white' : 'var(--text1)') + ';font-size:14px;cursor:pointer;">' + (learned ? '✓ 已掌握' : '✓ 掌握') + '</button>';
+  html += '<button onclick="nextKoSentence()" style="flex:1;min-width:80px;padding:12px 0;border:none;border-radius:12px;background:var(--bg2);color:var(--text1);font-size:14px;cursor:pointer;">→ 下一个</button>';
+  html += '</div>';
+
+  document.getElementById('koSentenceSection').innerHTML = html;
+}
+
+function switchKoSentence(levelId) {
+  curKoSentLevel = levelId;
+  curKoSentIdx = 0;
+  renderKoSentence();
+}
+
+function nextKoSentence() {
+  var sents = getKoSentByLevel(curKoSentLevel);
+  curKoSentIdx = (curKoSentIdx + 1) % sents.length;
+  renderKoSentence();
+}
+
+function markKoSentLearned() {
+  var sents = getKoSentByLevel(curKoSentLevel);
+  var s = sents[curKoSentIdx];
+  if (!s) return;
+  var exists = db.learnedKoSentences.some(function(l){
+    return l.text === s.text && l.level === s.level;
+  });
+  if (!exists) {
+    db.learnedKoSentences.push({
+      text: s.text,
+      trans: s.trans,
+      level: s.level,
+      date: new Date().toISOString()
+    });
+    saveDB();
+  }
+  renderKoSentence();
+}
+
+function speakKoSentence() {
+  var sents = getKoSentByLevel(curKoSentLevel);
+  var s = sents[curKoSentIdx];
+  if (!s) return;
+  if ('speechSynthesis' in window) {
+    var u = new SpeechSynthesisUtterance(s.text);
+    u.lang = 'ko-KR';
+    u.rate = 0.8;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  }
+}
+
+function startKoSentDictation() {
+  var sents = getKoSentByLevel(curKoSentLevel);
+  var s = sents[curKoSentIdx];
+  if (!s) return;
+  // 播放发音
+  if ('speechSynthesis' in window) {
+    var u = new SpeechSynthesisUtterance(s.text);
+    u.lang = 'ko-KR';
+    u.rate = 0.8;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  }
+  // 弹出默写弹窗
+  showDictationModal(s.text, s.trans, 'ko', function() {
+    // 再播放一次
+    if ('speechSynthesis' in window) {
+      var u2 = new SpeechSynthesisUtterance(s.text);
+      u2.lang = 'ko-KR';
+      u2.rate = 0.8;
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u2);
+    }
+  });
+}
+
+// ============================================================
+// 6. 句子默写弹窗 & checkDictation 扩展
+// ============================================================
+
+/**
+ * 通用句子默写弹窗
+ * @param {string} targetText  正确答案
+ * @param {string} transText   中文翻译（提示用）
+ * @param {string} lang        'en' | 'ko'
+ * @param {function} onReplay  重新播放按钮回调
+ */
+function showDictationModal(targetText, transText, lang, onReplay) {
+  // 如果已有弹窗先移除
+  var old = document.getElementById('sentDictationModal');
+  if (old) old.remove();
+
+  var modal = document.createElement('div');
+  modal.id = 'sentDictationModal';
+  modal.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;z-index:9999;';
+
+  var box = document.createElement('div');
+  box.style.cssText = 'background:var(--bg1,#fff);border-radius:16px;padding:28px;width:90%;max-width:480px;box-shadow:0 8px 32px rgba(0,0,0,0.2);';
+
+  var title = document.createElement('div');
+  title.style.cssText = 'font-size:18px;font-weight:600;margin-bottom:8px;color:var(--text1,#333);';
+  title.textContent = '✍️ 句子默写';
+  box.appendChild(title);
+
+  var hint = document.createElement('div');
+  hint.style.cssText = 'font-size:13px;color:var(--text3,#999);margin-bottom:16px;';
+  hint.textContent = '请听完句子后拼写完整句子';
+  box.appendChild(hint);
+
+  // 翻译提示（可选显示）
+  var transHint = document.createElement('div');
+  transHint.style.cssText = 'font-size:14px;color:var(--text2,#666);margin-bottom:12px;padding:8px 12px;background:var(--bg2,#f5f5f5);border-radius:8px;';
+  transHint.textContent = '💡 ' + transText;
+  box.appendChild(transHint);
+
+  // 重播按钮
+  var replayBtn = document.createElement('button');
+  replayBtn.textContent = '🔊 再听一次';
+  replayBtn.style.cssText = 'padding:8px 16px;border:none;border-radius:8px;background:var(--pink5,#ec4899);color:white;font-size:13px;cursor:pointer;margin-bottom:12px;';
+  replayBtn.onclick = function() {
+    if (onReplay) onReplay();
+  };
+  box.appendChild(replayBtn);
+
+  // 输入框
+  var input = document.createElement('textarea');
+  input.style.cssText = 'width:100%;min-height:80px;padding:12px;border:1px solid var(--text3,#ccc);border-radius:8px;font-size:16px;resize:vertical;box-sizing:border-box;margin-bottom:12px;';
+  input.placeholder = '请拼写句子...';
+  box.appendChild(input);
+
+  // 按钮区
+  var btnRow = document.createElement('div');
+  btnRow.style.cssText = 'display:flex;gap:10px;';
+
+  var submitBtn = document.createElement('button');
+  submitBtn.textContent = '提交';
+  submitBtn.style.cssText = 'flex:1;padding:10px;border:none;border-radius:8px;background:var(--pink5,#ec4899);color:white;font-size:14px;cursor:pointer;';
+
+  var cancelBtn = document.createElement('button');
+  cancelBtn.textContent = '取消';
+  cancelBtn.style.cssText = 'flex:1;padding:10px;border:none;border-radius:8px;background:var(--bg2,#eee);color:var(--text1,#333);font-size:14px;cursor:pointer;';
+
+  btnRow.appendChild(submitBtn);
+  btnRow.appendChild(cancelBtn);
+  box.appendChild(btnRow);
+
+  // 结果区域
+  var result = document.createElement('div');
+  result.style.cssText = 'margin-top:12px;display:none;';
+  box.appendChild(result);
+
+  modal.appendChild(box);
+  document.body.appendChild(modal);
+
+  // 自动聚焦
+  setTimeout(function(){ input.focus(); }, 100);
+
+  // 提交逻辑
+  function doSubmit() {
+    var userInput = input.value.trim();
+    var isCorrect = checkDictation(userInput, targetText, lang);
+    result.style.display = 'block';
+
+    if (isCorrect) {
+      result.innerHTML = '<div style="color:#22c55e;font-size:16px;font-weight:600;">🎉 正确！</div>'
+        + '<div style="margin-top:8px;font-size:14px;color:var(--text2,#666);">正确答案：' + targetText + '</div>';
+    } else {
+      result.innerHTML = '<div style="color:#ef4444;font-size:16px;font-weight:600;">❌ 不完全正确</div>'
+        + '<div style="margin-top:8px;font-size:14px;color:var(--text2,#666);">你的答案：' + (userInput || '(空)') + '</div>'
+        + '<div style="margin-top:4px;font-size:14px;color:var(--text2,#666);">正确答案：' + targetText + '</div>';
+    }
+  }
+
+  submitBtn.onclick = doSubmit;
+  cancelBtn.onclick = function() {
+    if (modal.parentNode) modal.remove();
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+  };
+
+  // 回车提交 (Ctrl+Enter)
+  input.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      doSubmit();
+    }
+  });
+}
+
+/**
+ * 统一默写检查函数（支持单词和句子）
+ * @param {string} userInput  用户输入
+ * @param {string} target     正确答案
+ * @param {string} lang      'en' | 'ko'  英语忽略大小写和标点，韩语精确比较
+ * @returns {boolean}
+ */
+function checkDictation(userInput, target, lang) {
+  if (!userInput || !target) return false;
+
+  // 韩语：精确比较（仅去首尾空格）
+  if (lang === 'ko') {
+    var koUser = userInput.replace(/\s+/g, ' ').trim();
+    var koTarget = target.replace(/\s+/g, ' ').trim();
+    return koUser === koTarget;
+  }
+
+  // 英语（及其他）：忽略大小写和标点差异
+  var normalize = function(str) {
+    return str.toLowerCase()
+      .replace(/[^\w\s]/g, '')   // 去标点
+      .replace(/\s+/g, ' ')       // 合并空格
+      .trim();
+  };
+  return normalize(userInput) === normalize(target);
+}
+
+
 
 
 
