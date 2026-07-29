@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="工作台">
+<meta name="theme-color" content="#ec407a">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<title>我的工作台</title>
+<style>
+:root {
+  --pink1: #fce4ec; --pink2: #f8bbd9; --pink3: #f48fb1; --pink4: #ec407a; --pink5: #d81b60;
+  --bg: #fff0f5; --card: #ffffff; --card2: #fff5f8;
+  --text: #4a4a4a; --text2: #888; --text3: #bbb;
+  --border: #ffe0ec; --shadow: rgba(236,64,122,0.08);
+  --green: #66bb6a; --green-bg: #e8f5e9;
+  --blue: #42a5f5; --blue-bg: #e3f2fd;
+  --orange: #ffa726; --orange-bg: #fff3e0;
+  --purple: #ab47bc; --purple-bg: #f3e5f5;
+  --sidebar-w: 52px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
+  background: var(--bg); color: var(--text); min-height: 100vh;
+  -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
+  display: flex;
+}
+
+/* ===== Sidebar ===== */
+.sidebar {
+  width: var(--sidebar-w); background: linear-gradient(180deg, var(--pink1) 0%, var(--bg) 100%);
+  display: flex; flex-direction: column; align-items: center; padding: 16px 0;
+  padding-top: calc(16px + var(--safe-top));
+  position: fixed; top:0; left:0; bottom:0; z-index: 200;
+  border-right: 1px solid var(--border);
+}
+.sidebar .avatar { font-size: 28px; margin-bottom: 16px; }
+.sidebar .nav-item {
+  width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+  font-size: 20px; margin-bottom: 6px; cursor: pointer; transition: all 0.2s; position: relative;
+}
+.sidebar .nav-item:hover { background: var(--pink2); }
+.sidebar .nav-item.active { background: var(--pink3); box-shadow: 0 2px 8px var(--shadow); }
+.sidebar .nav-item .badge {
+  position: absolute; top: 2px; right: 2px; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--pink5); border: 2px solid var(--bg);
+}
+
+/* ===== Main ===== */
+.main { margin-left: var(--sidebar-w); flex: 1; min-height: 100vh; padding: 16px; padding-top: calc(16px + var(--safe-top)); padding-bottom: calc(16px + var(--safe-bottom)); }
+.page { display: none; }
+.page.active { display: block; animation: fadeIn 0.3s; }
+@keyframes fadeIn { from{opacity:0;} to{opacity:1;} }
+
+/* ===== Dashboard ===== */
+.dashboard-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
+.dashboard-header .time-block {}
+.dashboard-header .time-block .time { font-size: 36px; font-weight: 700; color: var(--pink5); letter-spacing: -1px; }
+.dashboard-header .time-block .date { font-size: 13px; color: var(--text2); margin-top: 2px; }
+.dashboard-header .checkin-btn {
+  background: linear-gradient(135deg, var(--pink4), var(--pink5));
+  color: white; border: none; padding: 10px 18px; border-radius: 20px;
+  font-size: 13px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px rgba(236,64,122,0.3);
+}
+.dashboard-header .checkin-btn.checked { background: var(--green); }
+
+.quote-box {
+  background: var(--card); border-radius: 16px; padding: 14px 16px; margin-bottom: 16px;
+  border: 1px solid var(--border); box-shadow: 0 2px 8px var(--shadow);
+}
+.quote-box .text { font-size: 14px; color: var(--text); line-height: 1.6; }
+.quote-box .en { font-size: 12px; color: var(--text2); font-style: italic; margin-top: 4px; }
+
+.greeting-card {
+  background: linear-gradient(135deg, var(--pink2), var(--pink1));
+  border-radius: 16px; padding: 16px; margin-bottom: 16px;
+  display: flex; align-items: center; gap: 12px;
+}
+.greeting-card .avatar-big { font-size: 40px; }
+.greeting-card .text { flex: 1; }
+.greeting-card .text .title { font-size: 18px; font-weight: 700; color: var(--pink5); }
+.greeting-card .text .sub { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+.section-title { font-size: 16px; font-weight: 700; color: var(--pink5); margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.stat-box {
+  background: var(--card); border-radius: 16px; padding: 16px; text-align: center;
+  border: 1px solid var(--border); box-shadow: 0 2px 8px var(--shadow);
+}
+.stat-box .icon { font-size: 24px; margin-bottom: 6px; }
+.stat-box .num { font-size: 28px; font-weight: 700; color: var(--pink5); }
+.stat-box .label { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+.add-btn {
+  background: var(--card); border: 2px dashed var(--pink3); border-radius: 16px;
+  padding: 14px; text-align: center; color: var(--pink5); font-size: 14px; font-weight: 600;
+  cursor: pointer; margin-bottom: 16px;
+}
+
+/* ===== Cards ===== */
+.card {
+  background: var(--card); border-radius: 16px; padding: 14px 16px; margin-bottom: 10px;
+  border: 1px solid var(--border); box-shadow: 0 2px 8px var(--shadow);
+}
+.card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.card-title { font-size: 15px; font-weight: 700; }
+.card-action { font-size: 12px; color: var(--pink5); cursor: pointer; }
+
+/* ===== Purchase ===== */
+.purchase-item {
+  display: flex; align-items: center; gap: 10px; padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.purchase-item:last-child { border-bottom: none; }
+.purchase-item .avatar {
+  width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center;
+  justify-content: center; font-size: 14px; font-weight: 700; color: white; flex-shrink: 0;
+}
+.purchase-item .info { flex: 1; }
+.purchase-item .info .name { font-size: 14px; font-weight: 600; }
+.purchase-item .info .date { font-size: 11px; color: var(--text2); }
+.purchase-item .tag {
+  font-size: 11px; padding: 3px 10px; border-radius: 12px; font-weight: 600;
+}
+.tag-pending { background: var(--orange-bg); color: var(--orange); }
+.tag-done { background: var(--green-bg); color: var(--green); }
+
+/* ===== Calendar ===== */
+.cal-month { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.cal-month .label { font-size: 15px; font-weight: 700; }
+.cal-month .nav { display: flex; gap: 8px; }
+.cal-month .nav button {
+  width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--border);
+  background: var(--card); color: var(--text); font-size: 14px; cursor: pointer;
+}
+.cal-weekdays { display: grid; grid-template-columns: repeat(7,1fr); gap: 2px; margin-bottom: 4px; }
+.cal-weekdays span { text-align: center; font-size: 11px; color: var(--text2); font-weight: 600; padding: 4px 0; }
+.cal-days { display: grid; grid-template-columns: repeat(7,1fr); gap: 2px; }
+.cal-day {
+  aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+  font-size: 13px; border-radius: 50%; position: relative; cursor: pointer;
+}
+.cal-day.other { color: var(--text3); }
+.cal-day.today { background: var(--pink5); color: white; font-weight: 700; }
+.cal-day.has-event::after { content:''; position: absolute; bottom: 3px; width: 4px; height: 4px; border-radius: 50%; background: var(--pink5); }
+.cal-day.today.has-event::after { background: white; }
+
+/* ===== Copper ===== */
+.copper-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 12px; }
+.copper-stat { background: var(--card); border-radius: 14px; padding: 12px; text-align: center; border: 1px solid var(--border); }
+.copper-stat .val { font-size: 20px; font-weight: 700; }
+.copper-stat .lbl { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+/* ===== Study / Course ===== */
+.course-list { }
+.course-item {
+  display: flex; align-items: center; gap: 12px; padding: 12px;
+  background: var(--card); border-radius: 14px; margin-bottom: 8px;
+  border: 1px solid var(--border); cursor: pointer; transition: transform 0.15s;
+}
+.course-item:active { transform: scale(0.98); }
+.course-item .cover {
+  width: 56px; height: 56px; border-radius: 12px; display: flex; align-items: center;
+  justify-content: center; font-size: 24px; flex-shrink: 0;
+}
+.course-item .info { flex: 1; min-width: 0; }
+.course-item .info .name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.course-item .info .desc { font-size: 11px; color: var(--text2); margin-top: 2px; }
+.course-item .play { font-size: 20px; color: var(--pink5); }
+
+/* ===== Podcast ===== */
+.podcast-item {
+  display: flex; align-items: center; gap: 12px; padding: 12px;
+  background: var(--card); border-radius: 14px; margin-bottom: 8px;
+  border: 1px solid var(--border); cursor: pointer;
+}
+.podcast-item:active { transform: scale(0.98); }
+.podcast-item .cover {
+  width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center;
+  justify-content: center; font-size: 22px; flex-shrink: 0;
+}
+.podcast-item .info { flex: 1; }
+.podcast-item .info .name { font-size: 14px; font-weight: 600; }
+.podcast-item .info .desc { font-size: 11px; color: var(--text2); }
+.podcast-item .play-btn {
+  width: 32px; height: 32px; border-radius: 50%; background: var(--pink5);
+  color: white; border: none; display: flex; align-items: center; justify-content: center;
+  font-size: 12px; cursor: pointer;
+}
+
+/* ===== Account ===== */
+.acc-summary { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 12px; }
+.acc-stat { background: var(--card); border-radius: 14px; padding: 14px 10px; text-align: center; border: 1px solid var(--border); }
+.acc-stat .val { font-size: 18px; font-weight: 700; }
+.acc-stat .lbl { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+.acc-row {
+  display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border);
+}
+.acc-row:last-child { border-bottom: none; }
+.acc-row .icon { font-size: 20px; width: 32px; text-align: center; }
+.acc-row .info { flex: 1; }
+.acc-row .info .cat { font-size: 14px; }
+.acc-row .info .note { font-size: 11px; color: var(--text2); }
+.acc-row .amt { font-size: 15px; font-weight: 700; }
+
+/* ===== English ===== */
+.word-card {
+  background: linear-gradient(135deg, var(--pink1), var(--card2));
+  border-radius: 20px; padding: 24px; text-align: center; margin-bottom: 12px;
+  border: 1px solid var(--border);
+}
+.word-card .word { font-size: 32px; font-weight: 700; color: var(--pink5); margin-bottom: 6px; }
+.word-card .phonetic { font-size: 14px; color: var(--text2); margin-bottom: 8px; }
+.word-card .meaning { font-size: 16px; }
+.word-card .example { font-size: 12px; color: var(--text2); margin-top: 10px; font-style: italic; }
+
+/* ===== Modal ===== */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 300;
+  display: none; align-items: flex-end; justify-content: center;
+}
+.modal-overlay.show { display: flex; }
+.modal {
+  background: var(--card); width: 100%; max-width: 500px;
+  border-radius: 24px 24px 0 0; padding: 20px 18px;
+  padding-bottom: calc(20px + var(--safe-bottom));
+  animation: slideUp 0.3s;
+}
+@keyframes slideUp { from { transform:translateY(100%); } to { transform:translateY(0); } }
+.modal h3 { font-size: 17px; margin-bottom: 16px; color: var(--pink5); }
+.modal .field { margin-bottom: 14px; }
+.modal .field label { display: block; font-size: 12px; color: var(--text2); margin-bottom: 6px; font-weight: 600; }
+.modal .field input, .modal .field select {
+  width: 100%; padding: 12px 14px; background: var(--card2); border: 1px solid var(--border);
+  border-radius: 12px; color: var(--text); font-size: 15px; font-family: inherit;
+  -webkit-appearance: none;
+}
+.modal .actions { display: flex; gap: 10px; margin-top: 8px; }
+.modal .actions button { flex: 1; padding: 12px; border-radius: 12px; border: none; font-size: 14px; font-weight: 600; cursor: pointer; }
+.modal .actions .btn-cancel { background: var(--card2); color: var(--text); }
+.modal .actions .btn-save { background: linear-gradient(135deg, var(--pink4), var(--pink5)); color: white; }
+
+/* ===== Toast ===== */
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  background: var(--card); color: var(--text); padding: 10px 24px; border-radius: 24px;
+  font-size: 14px; z-index: 400; border: 1px solid var(--border);
+  box-shadow: 0 4px 16px var(--shadow); animation: toastIn 0.3s;
+}
+@keyframes toastIn { from { opacity:0; transform:translateX(-50%) translateY(10px); } to { opacity:1; transform:translateX(-50%) translateY(0); } }
+
+/* ===== Task Checkbox ===== */
+.task-row {
+  display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border);
+}
+.task-row:last-child { border-bottom: none; }
+.task-row .check { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--pink3); display: flex; align-items: center; justify-content: center; font-size: 12px; color: white; cursor: pointer; flex-shrink: 0; }
+.task-row .check.done { background: var(--green); border-color: var(--green); }
+.task-row .text { flex: 1; font-size: 14px; }
+.task-row .text.done { text-decoration: line-through; color: var(--text3); }
+</style>
+</head>
+<body>
+
+<!-- ===== Sidebar ===== -->
+<aside class="sidebar">
+  <div class="avatar">🐰</div>
+  <div class="nav-item active" data-page="dashboard" title="首页">🏠</div>
+  <div class="nav-item" data-page="plan" title="每日计划">📋</div>
+  <div class="nav-item" data-page="purchase" title="采购订单">📦</div>
+  <div class="nav-item" data-page="calendar" title="工作日历">📅</div>
+  <div class="nav-item" data-page="copper" title="铜板管理">🪙</div>
+  <div class="nav-item" data-page="study" title="学习">📚</div>
+  <div class="nav-item" data-page="english" title="英语学习">🔤</div>
+  <div class="nav-item" data-page="account" title="记账">💰</div>
+</aside>
+
+<!-- ===== Main ===== -->
+<div class="main">
+
+<!-- ===== Dashboard ===== -->
+<div class="page active" id="page-dashboard">
+  <div class="dashboard-header">
+    <div class="time-block">
+      <div class="time" id="dashTime">--:--:--</div>
+      <div class="date" id="dashDate">----年--月--日 星期-</div>
+    </div>
+    <button class="checkin-btn" id="checkinBtn" onclick="doCheckin()">✅ 今日打卡</button>
+  </div>
+
+  <div class="quote-box">
+    <div class="text" id="quoteText">愿你成为自己的太阳，无需凭借谁的光。</div>
+    <div class="en" id="quoteEn">May you become your own sun, needing no one else light.</div>
+  </div>
+
+  <div class="greeting-card">
+    <div class="avatar-big">🐰</div>
+    <div class="text">
+      <div class="title" id="greetingTitle">中午好！记得吃饭</div>
+      <div class="sub" id="greetingSub">今天是 2026年7月29日 星期二 · 愿你不慌不忙，闪闪发光✨</div>
+    </div>
+  </div>
+
+  <div class="section-title">📋 每日计划</div>
+  <div class="stats-grid">
+    <div class="stat-box"><div class="icon">📝</div><div class="num" id="statTotal">0</div><div class="label">今日任务</div></div>
+    <div class="stat-box"><div class="icon">✅</div><div class="num" id="statDone">0</div><div class="label">已完成</div></div>
+    <div class="stat-box"><div class="icon">⏳</div><div class="num" id="statTodo">0</div><div class="label">待完成</div></div>
+    <div class="stat-box"><div class="icon">📊</div><div class="num" id="statRate">0%</div><div class="label">完成率</div></div>
+  </div>
+  <div class="add-btn" onclick="openTaskModal()">+ 添加新任务</div>
+  <div id="taskList"></div>
+
+  <div class="section-title" style="margin-top:20px;">📝 最近采购</div>
+  <div id="dashPurchase"></div>
+</div>
+
+<!-- ===== Plan (Tasks) ===== -->
+<div class="page" id="page-plan">
+  <div class="dashboard-header">
+    <div class="time-block">
+      <div class="time" style="font-size:28px;">📋 每日计划</div>
+      <div class="date">今日事今日毕，每天都是新的开始～</div>
+    </div>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-box"><div class="icon">📝</div><div class="num" id="planTotal">0</div><div class="label">今日任务</div></div>
+    <div class="stat-box"><div class="icon">✅</div><div class="num" id="planDone">0</div><div class="label">已完成</div></div>
+    <div class="stat-box"><div class="icon">⏳</div><div class="num" id="planTodo">0</div><div class="label">待完成</div></div>
+    <div class="stat-box"><div class="icon">📊</div><div class="num" id="planRate">0%</div><div class="label">完成率</div></div>
+  </div>
+  <div class="add-btn" onclick="openTaskModal()">+ 添加新任务</div>
+  <div id="planTaskList"></div>
+</div>
+
+<!-- ===== Purchase ===== -->
+<div class="page" id="page-purchase">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+    <div class="time" style="font-size:22px;font-weight:700;color:var(--pink5);">📦 采购订单</div>
+    <button class="checkin-btn" onclick="openOrderModal()">+ 新增</button>
+  </div>
+  <div id="purchaseList"></div>
+</div>
+
+<!-- ===== Calendar ===== -->
+<div class="page" id="page-calendar">
+  <div class="time" style="font-size:22px;font-weight:700;color:var(--pink5);margin-bottom:12px;">📅 工作日历</div>
+  <div class="cal-month">
+    <div class="label" id="calMonthLabel"></div>
+    <div class="nav">
+      <button onclick="navCal(-1)">‹</button>
+      <button onclick="goToday()">今</button>
+      <button onclick="navCal(1)">›</button>
+    </div>
+  </div>
+  <div class="cal-weekdays"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
+  <div class="cal-days" id="calDays"></div>
+  <div id="calEvents" style="margin-top:16px;"></div>
+</div>
+
+<!-- ===== Copper ===== -->
+<div class="page" id="page-copper">
+  <div class="time" style="font-size:22px;font-weight:700;color:var(--pink5);margin-bottom:12px;">🪙 铜板管理</div>
+  <div class="copper-stats" id="copperStats"></div>
+  <div style="display:flex;gap:8px;margin-bottom:12px;">
+    <button class="checkin-btn" style="flex:1;" onclick="openCopperModal('in')">📥 进料</button>
+    <button class="checkin-btn" style="flex:1;background:var(--orange);" onclick="openCopperModal('out')">📤 出料</button>
+  </div>
+  <div id="copperList"></div>
+</div>
+
+<!-- ===== Study ===== -->
+<div class="page" id="page-study">
+  <div class="time" style="font-size:22px;font-weight:700;color:var(--pink5);margin-bottom:12px;">📚 学习</div>
+  <div style="display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;">
+    <button class="checkin-btn" style="padding:6px 12px;font-size:12px;" onclick="switchStudy('tax')" id="btnTax">税务</button>
+    <button class="checkin-btn" style="padding:6px 12px;font-size:12px;background:var(--purple);" onclick="switchStudy('practice')" id="btnPractice">实操</button>
+    <button class="checkin-btn" style="padding:6px 12px;font-size:12px;background:var(--blue);" onclick="switchStudy('podcast')" id="btnPodcast">播客</button>
+  </div>
+  <div id="studyContent"></div>
+</div>
+
+<!-- ===== English ===== -->
+<div class="page" id="page-english">
+  <div class="time" style="font-size:22px;font-weight:700;color:var(--pink5);margin-bottom:12px;">🔤 英语学习</div>
+  <div class="word-card" id="wordCard"></div>
+  <div style="display:flex;gap:8px;margin-bottom:16px;">
+    <button class="checkin-btn" style="flex:1;" onclick="nextWord()">下一个</button>
+    <button class="checkin-btn" style="flex:1;background:var(--green);" onclick="markLearned()">已掌握 ✓</button>
+    <button class="checkin-btn" style="flex:1;background:var(--blue);" onclick="speakWord()">🔊 朗读</button>
+  </div>
+  <div class="section-title">已学单词 <span id="learnedCount" style="font-size:12px;color:var(--text2);">0</span></div>
+  <div id="learnedList" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+</div>
+
+<!-- ===== Account ===== -->
+<div class="page" id="page-account">
+  <div class="time" style="font-size:22px;font-weight:700;color:var(--pink5);margin-bottom:12px;">💰 生活记账</div>
+  <div class="acc-summary" id="accSummary"></div>
+  <div style="display:flex;gap:8px;margin-bottom:12px;">
+    <button class="checkin-btn" style="flex:1;background:var(--orange);" onclick="openAccountModal('expense')">- 支出</button>
+    <button class="checkin-btn" style="flex:1;background:var(--green);" onclick="openAccountModal('income')">+ 收入</button>
+  </div>
+  <div id="accountList"></div>
+</div>
+
+</div><!-- .main -->
+
+<!-- ===== Modals ===== -->
+<div class="modal-overlay" id="taskModal">
+  <div class="modal">
+    <h3>添加新任务</h3>
+    <div class="field"><label>任务内容</label><input type="text" id="taskInput" placeholder="今天要做什么？"></div>
+    <div class="actions">
+      <button class="btn-cancel" onclick="closeModal('taskModal')">取消</button>
+      <button class="btn-save" onclick="saveTask()">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="orderModal">
+  <div class="modal">
+    <h3>新增采购单</h3>
+    <div class="field"><label>供应商</label><input type="text" id="orderSupplier" placeholder="如：XX五金厂"></div>
+    <div class="field"><label>日期</label><input type="date" id="orderDate"></div>
+    <input type="hidden" id="orderId">
+    <div class="actions">
+      <button class="btn-cancel" onclick="closeModal('orderModal')">取消</button>
+      <button class="btn-save" onclick="saveOrder()">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="copperModal">
+  <div class="modal">
+    <h3 id="copperModalTitle">记进料</h3>
+    <div class="field"><label>日期</label><input type="date" id="copperDate"></div>
+    <div class="field"><label>公斤数</label><input type="number" id="copperKg" placeholder="0.00" step="0.01"></div>
+    <div class="field"><label>备注</label><input type="text" id="copperRemark" placeholder="选填"></div>
+    <input type="hidden" id="copperType" value="in">
+    <div class="actions">
+      <button class="btn-cancel" onclick="closeModal('copperModal')">取消</button>
+      <button class="btn-save" onclick="saveCopper()">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="accountModal">
+  <div class="modal">
+    <h3 id="accountModalTitle">记一笔</h3>
+    <div class="field"><label>日期</label><input type="date" id="accDate"></div>
+    <div class="field"><label>类型</label><select id="accType" onchange="updateAccCats()"><option value="expense">支出</option><option value="income">收入</option></select></div>
+    <div class="field"><label>分类</label><select id="accCategory"></select></div>
+    <div class="field"><label>金额</label><input type="number" id="accAmount" placeholder="0.00" step="0.01"></div>
+    <div class="field"><label>备注</label><input type="text" id="accRemark" placeholder="选填"></div>
+    <input type="hidden" id="accId">
+    <div class="actions">
+      <button class="btn-cancel" onclick="closeModal('accountModal')">取消</button>
+      <button class="btn-save" onclick="saveAccount()">保存</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===================== Data =====================
+const DB_KEY = 'wb_pink_v1';
+let db = loadDB();
+function loadDB() {
+  try { const r = localStorage.getItem(DB_KEY); if (r) return JSON.parse(r); } catch(e) {}
+  return initDB();
+}
+function initDB() {
+  const d = { orders:[], accounts:[], learnedWords:[], studyChecklist:{}, practiceChecklist:{}, copperRecords:[], workEvents:[], tasks:[], checkinDate:'' };
+  const now = new Date(), y = now.getFullYear();
+  d.workEvents = [
+    {id:'e1',name:'公司还款',date:`${y}-08-10`,type:'repay',remark:'',done:false,isPreset:true,rule:'monthly:10'},
+    {id:'e2',name:'临时工工资',date:`${y}-08-05`,type:'salary',remark:'任飞龙扣65元',done:false,isPreset:true,rule:'monthly:5'},
+    {id:'e3',name:'设备分期款',date:`${y}-07-28`,type:'repay',remark:'28-29号',done:false,isPreset:true,rule:'monthly:28-29'},
+    {id:'e4',name:'提交工资表',date:`${y}-07-15`,type:'deadline',remark:'每月15号',done:false,isPreset:true,rule:'monthly:15'},
+    {id:'e5',name:'教新人月报',date:`${y+1}-08-05`,type:'teach',remark:'新来的妹妹',done:false,isPreset:true,rule:'monthly:5,offset:1'},
+    {id:'e6',name:'回传对账单',date:`${y}-07-25`,type:'submit',remark:'每月25号',done:false,isPreset:true,rule:'monthly:25'},
+    {id:'e7',name:'出排款表',date:`${y}-07-27`,type:'deadline',remark:'每月27号',done:false,isPreset:true,rule:'monthly:27'},
+    {id:'e8',name:'公司总账',date:`${y}-07-30`,type:'account',remark:'每月30号',done:false,isPreset:true,rule:'monthly:30'},
+    {id:'e9',name:'应收对账单(奔达)',date:`${y}-07-30`,type:'submit',remark:'30号前',done:false,isPreset:true,rule:'monthly:30'},
+  ];
+  updatePresetDates(d);
+  return d;
+}
+function updatePresetDates(db) {
+  const today = fmtDate(new Date());
+  db.workEvents.forEach(e => {
+    if (!e.isPreset || !e.rule) return;
+    const parts = e.rule.split(':');
+    if (parts[0] !== 'monthly') return;
+    const mo = e.rule.includes('offset') ? parseInt(e.rule.split('offset:')[1]) : 0;
+    const td = parseInt(parts[1].split(',')[0].split('-')[0]);
+    let d = new Date(new Date().getFullYear(), new Date().getMonth() + mo, td);
+    if (fmtDate(d) < today) d = new Date(new Date().getFullYear(), new Date().getMonth() + mo + 1, td);
+    e.date = fmtDate(d);
+  });
+}
+function saveDB() { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+
+// ===================== Utils =====================
+function fmtDate(d) { const dt = new Date(d); return dt.getFullYear() + '-' + String(dt.getMonth()+1).padStart(2,'0') + '-' + String(dt.getDate()).padStart(2,'0'); }
+function todayStr() { return fmtDate(new Date()); }
+function toast(msg) { const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg; document.body.appendChild(el); setTimeout(() => el.remove(), 2000); }
+
+// ===================== Navigation =====================
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    item.classList.add('active');
+    document.getElementById('page-' + item.dataset.page).classList.add('active');
+    if (item.dataset.page === 'dashboard') renderDashboard();
+    if (item.dataset.page === 'plan') renderPlan();
+    if (item.dataset.page === 'purchase') renderPurchase();
+    if (item.dataset.page === 'calendar') renderCalendar();
+    if (item.dataset.page === 'copper') renderCopper();
+    if (item.dataset.page === 'study') renderStudy();
+    if (item.dataset.page === 'english') renderEnglish();
+    if (item.dataset.page === 'account') renderAccount();
+  });
+});
+
+// ===================== Clock & Greeting =====================
+function updateClock() {
+  const now = new Date();
+  const weeks = ['周日','周一','周二','周三','周四','周五','周六'];
+  const h = now.getHours();
+  let greet = '早上好！';
+  if (h >= 11 && h < 14) greet = '中午好！记得吃饭';
+  else if (h >= 14 && h < 18) greet = '下午好！继续加油';
+  else if (h >= 18) greet = '晚上好！注意休息';
+
+  document.getElementById('dashTime').textContent = `${String(h).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+  document.getElementById('dashDate').textContent = `${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日 ${weeks[now.getDay()]}`;
+  document.getElementById('greetingTitle').textContent = greet;
+  document.getElementById('greetingSub').textContent = `今天是 ${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日 ${weeks[now.getDay()]} · 愿你不慌不忙，闪闪发光✨`;
+
+  // Checkin
+  const btn = document.getElementById('checkinBtn');
+  if (db.checkinDate === todayStr()) { btn.textContent = '✅ 已打卡'; btn.classList.add('checked'); }
+  else { btn.textContent = '✅ 今日打卡'; btn.classList.remove('checked'); }
+}
+function doCheckin() { db.checkinDate = todayStr(); saveDB(); updateClock(); toast('打卡成功！'); }
+setInterval(updateClock, 1000); updateClock();
+
+// ===================== Tasks =====================
+function renderTasks() {
+  const today = todayStr();
+  const tasks = db.tasks.filter(t => t.date === today);
+  const done = tasks.filter(t => t.done).length;
+  const total = tasks.length;
+  const todo = total - done;
+  const rate = total > 0 ? Math.round(done / total * 100) : 0;
+
+  ['statTotal','planTotal'].forEach(id => { const el = document.getElementById(id); if(el) el.textContent = total; });
+  ['statDone','planDone'].forEach(id => { const el = document.getElementById(id); if(el) el.textContent = done; });
+  ['statTodo','planTodo'].forEach(id => { const el = document.getElementById(id); if(el) el.textContent = todo; });
+  ['statRate','planRate'].forEach(id => { const el = document.getElementById(id); if(el) el.textContent = rate + '%'; });
+
+  const html = tasks.map(t => `
+    <div class="task-row">
+      <div class="check ${t.done ? 'done' : ''}" onclick="toggleTask('${t.id}')">${t.done ? '✓' : ''}</div>
+      <div class="text ${t.done ? 'done' : ''}">${t.text}</div>
+    </div>
+  `).join('');
+
+  const list1 = document.getElementById('taskList'); if(list1) list1.innerHTML = html || '<div style="color:var(--text3);font-size:13px;padding:10px 0;">暂无任务，点击上方添加</div>';
+  const list2 = document.getElementById('planTaskList'); if(list2) list2.innerHTML = list1 ? list1.innerHTML : html;
+}
+function openTaskModal() { document.getElementById('taskInput').value = ''; document.getElementById('taskModal').classList.add('show'); }
+function saveTask() {
+  const text = document.getElementById('taskInput').value.trim();
+  if (!text) { toast('请输入任务内容'); return; }
+  db.tasks.push({ id: Date.now().toString(), text, date: todayStr(), done: false });
+  saveDB(); closeModal('taskModal'); renderTasks(); toast('任务已添加');
+}
+function toggleTask(id) { const t = db.tasks.find(x => x.id === id); if(t) { t.done = !t.done; saveDB(); renderTasks(); } }
+
+// ===================== Purchase =====================
+const supplierColors = ['#ec407a','#ab47bc','#42a5f5','#ffa726','#66bb6a','#26c6da','#ef5350','#8d6e63','#78909c','#7e57c2'];
+function getColor(name) { let h = 0; for(let i=0;i<name.length;i++) h = name.charCodeAt(i) + ((h<<5)-h); return supplierColors[Math.abs(h) % supplierColors.length]; }
+
+function renderPurchase() {
+  const list = [...db.orders].sort((a,b) => b.date.localeCompare(a.date));
+  const wrap = document.getElementById('purchaseList');
+  if (list.length === 0) { wrap.innerHTML = '<div style="color:var(--text3);font-size:13px;padding:20px;text-align:center;">暂无采购记录</div>'; return; }
+  wrap.innerHTML = list.map(o => {
+    const days = Math.floor((new Date() - new Date(o.date)) / 86400000);
+    const tag = o.status === 'done' ? '<span class="tag tag-done">已录入</span>' : (days > 0 ? `<span class="tag tag-pending">逾期${days}天</span>` : '<span class="tag tag-pending">待录入</span>');
+    return `<div class="purchase-item">
+      <div class="avatar" style="background:${getColor(o.supplier)};">${o.supplier.charAt(0)}</div>
+      <div class="info"><div class="name">${o.supplier}</div><div class="date">${o.date}</div></div>
+      ${o.status === 'pending' ? `<span class="tag tag-pending" style="cursor:pointer;" onclick="markOrderDone('${o.id}')">点我录入</span>` : tag}
+    </div>`;
+  }).join('');
+}
+function renderDashPurchase() {
+  const list = [...db.orders].sort((a,b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 3);
+  const wrap = document.getElementById('dashPurchase');
+  if (list.length === 0) { wrap.innerHTML = '<div style="color:var(--text3);font-size:13px;padding:10px 0;">暂无记录</div>'; return; }
+  wrap.innerHTML = list.map(o => `<div class="purchase-item">
+    <div class="avatar" style="background:${getColor(o.supplier)};">${o.supplier.charAt(0)}</div>
+    <div class="info"><div class="name">${o.supplier}</div><div class="date">${o.date}</div></div>
+    <span class="tag ${o.status==='done'?'tag-done':'tag-pending'}">${o.status==='done'?'已录入':'待录入'}</span>
+  </div>`).join('');
+}
+function openOrderModal() { document.getElementById('orderSupplier').value = ''; document.getElementById('orderDate').value = todayStr(); document.getElementById('orderModal').classList.add('show'); }
+function saveOrder() {
+  const supplier = document.getElementById('orderSupplier').value.trim();
+  if (!supplier) { toast('请填写供应商'); return; }
+  db.orders.push({ id: Date.now().toString(), date: document.getElementById('orderDate').value, supplier, status: 'pending', createdAt: new Date().toISOString() });
+  saveDB(); closeModal('orderModal'); renderPurchase(); renderDashPurchase(); toast('已保存');
+}
+function markOrderDone(id) { const o = db.orders.find(x => x.id === id); if(o) { o.status = 'done'; saveDB(); renderPurchase(); renderDashPurchase(); toast('已录入 ✓'); } }
+
+// ===================== Calendar =====================
+let calYear = new Date().getFullYear(), calMonth = new Date().getMonth();
+function navCal(dir) { calMonth += dir; if (calMonth < 0) { calYear--; calMonth = 11; } if (calMonth > 11) { calYear++; calMonth = 0; } renderCalendar(); }
+function goToday() { calYear = new Date().getFullYear(); calMonth = new Date().getMonth(); renderCalendar(); }
+
+function renderCalendar() {
+  updatePresetDates(db);
+  const today = todayStr();
+  document.getElementById('calMonthLabel').textContent = `${calYear}年${calMonth+1}月`;
+  const firstDay = new Date(calYear, calMonth, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+  const daysInPrev = new Date(calYear, calMonth, 0).getDate();
+  let html = '';
+  for (let i = firstDay - 1; i >= 0; i--) html += dayCell(calYear, calMonth === 0 ? 12 : calMonth, daysInPrev - i, true);
+  for (let d = 1; d <= daysInMonth; d++) html += dayCell(calYear, calMonth + 1, d, false);
+  const rem = 42 - firstDay - daysInMonth;
+  for (let d = 1; d <= rem; d++) html += dayCell(calYear, calMonth === 12 ? 1 : calMonth + 2, d, true);
+  document.getElementById('calDays').innerHTML = html;
+
+  // Events for today
+  const events = db.workEvents.filter(e => e.date === today && !e.done).sort((a,b) => a.date.localeCompare(b.date));
+  const wrap = document.getElementById('calEvents');
+  if (events.length === 0) { wrap.innerHTML = '<div style="color:var(--text3);font-size:13px;padding:10px 0;">今日无待办事项</div>'; return; }
+  const colors = { repay: '#ef4444', salary: '#f59e0b', deadline: '#3b82f6', submit: '#22c55e', account: '#8b5cf6', teach: '#14b8a6' };
+  wrap.innerHTML = '<div class="section-title">📋 今日提醒</div>' + events.map(e => `
+    <div class="task-row">
+      <div class="check" style="border-color:${colors[e.type]};" onclick="toggleEvent('${e.id}')"></div>
+      <div class="text"><b>${e.name}</b> <span style="color:var(--text2);font-size:12px;">${e.remark}</span></div>
+    </div>
+  `).join('');
+}
+function dayCell(y, m, d, other) {
+  const ds = `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+  const hasEvent = db.workEvents.some(e => e.date === ds);
+  const isToday = ds === todayStr();
+  let cls = 'cal-day'; if (other) cls += ' other'; if (isToday) cls += ' today'; if (hasEvent) cls += ' has-event';
+  return `<div class="${cls}">${d}</div>`;
+}
+function toggleEvent(id) { const e = db.workEvents.find(x => x.id === id); if(e) { e.done = !e.done; saveDB(); renderCalendar(); } }
+
+// ===================== Copper =====================
+function renderCopper() {
+  let ti = 0, to = 0; db.copperRecords.forEach(r => { if (r.type === 'in') ti += r.kg; else to += r.kg; });
+  document.getElementById('copperStats').innerHTML = `
+    <div class="copper-stat"><div class="val" style="color:var(--blue);">${ti.toFixed(1)}</div><div class="lbl">进料 kg</div></div>
+    <div class="copper-stat"><div class="val" style="color:var(--orange);">${to.toFixed(1)}</div><div class="lbl">出料 kg</div></div>
+    <div class="copper-stat"><div class="val" style="color:var(--green);">${(ti-to).toFixed(1)}</div><div class="lbl">结余 kg</div></div>`;
+
+  const list = [...db.copperRecords].sort((a,b) => b.date.localeCompare(a.date)).slice(0, 15);
+  const wrap = document.getElementById('copperList');
+  if (list.length === 0) { wrap.innerHTML = '<div style="color:var(--text3);font-size:13px;padding:20px;text-align:center;">暂无记录</div>'; return; }
+  wrap.innerHTML = list.map(r => {
+    let batch = ''; if (r.type === 'out' && r.batchInfo) { try { batch = JSON.parse(r.batchInfo).map(b => b.batchDate).join(', '); } catch(e) {} }
+    return `<div class="purchase-item">
+      <div class="avatar" style="background:${r.type==='in'?'var(--blue)':'var(--orange)'};font-size:16px;">${r.type==='in'?'📥':'📤'}</div>
+      <div class="info"><div class="name">${r.kg.toFixed(2)} kg</div><div class="date">${r.date}${r.remark?' · '+r.remark:''}${batch?' ← '+batch:''}</div></div>
+      <button class="checkin-btn" style="padding:4px 10px;font-size:11px;" onclick="deleteCopper('${r.id}')">删</button>
+    </div>`;
+  }).join('');
+}
+function openCopperModal(type) {
+  document.getElementById('copperModalTitle').textContent = type === 'in' ? '📥 记进料' : '📤 记出料';
+  document.getElementById('copperType').value = type;
+  document.getElementById('copperDate').value = todayStr();
+  document.getElementById('copperKg').value = '';
+  document.getElementById('copperRemark').value = '';
+  document.getElementById('copperModal').classList.add('show');
+}
+function saveCopper() {
+  const kg = parseFloat(document.getElementById('copperKg').value) || 0;
+  const type = document.getElementById('copperType').value;
+  if (kg <= 0) { toast('请输入公斤数'); return; }
+  let batchInfo = '';
+  if (type === 'out') {
+    const avail = getStock();
+    if (avail.total <= 0) { toast('无库存'); return; }
+    if (kg > avail.total) { toast(`库存不足，可用${avail.total.toFixed(1)}kg`); return; }
+    batchInfo = JSON.stringify(allocBatches(kg));
+  }
+  db.copperRecords.push({ id: Date.now().toString(), date: document.getElementById('copperDate').value, type, kg, remark: document.getElementById('copperRemark').value.trim(), batchInfo });
+  saveDB(); closeModal('copperModal'); renderCopper(); toast('已记录');
+}
+function getStock() {
+  let total = 0; const stock = [];
+  db.copperRecords.forEach(r => { if (r.type === 'in') { stock.push({ id: r.id, date: r.date, kg: r.kg, used: 0 }); total += r.kg; } });
+  db.copperRecords.forEach(r => { if (r.type === 'out' && r.batchInfo) { try { JSON.parse(r.batchInfo).forEach(b => { const s = stock.find(x => x.id === b.batchId); if (s) { s.used += b.kg; total -= b.kg; } }); } catch(e) {} } });
+  return { total, stock: stock.filter(s => s.kg > s.used) };
+}
+function allocBatches(needed) {
+  const { stock } = getStock(); const allocs = []; let remain = needed;
+  for (const s of stock) { if (remain <= 0) break; const take = Math.min(s.kg - s.used, remain); if (take > 0) { allocs.push({ batchId: s.id, batchDate: s.date, kg: take }); remain -= take; } }
+  return allocs;
+}
+function deleteCopper(id) { if (!confirm('删除？')) return; db.copperRecords = db.copperRecords.filter(x => x.id !== id); saveDB(); renderCopper(); }
+
+// ===================== Study (Courses + Podcast) =====================
+let studyTab = 'tax';
+function switchStudy(tab) {
+  studyTab = tab;
+  ['tax','practice','podcast'].forEach(t => {
+    const btn = document.getElementById('btn' + t.charAt(0).toUpperCase() + t.slice(1));
+    if (btn) btn.style.opacity = t === tab ? '1' : '0.5';
+  });
+  renderStudy();
+}
+
+const taxCourses = [
+  { name: '生产企业出口退税计算', desc: '高顿教育 · 完整账务处理', url: 'https://www.gaodun.com/shiwu/1008222.html', icon: '📖', color: '#ec407a' },
+  { name: '出口退税操作攻略', desc: '正保会计网校 · 政策法规', url: 'https://www.chinaacc.com/kuaijishiwu/zzjn/su20240129142310.shtml', icon: '📘', color: '#42a5f5' },
+  { name: '电子税务局操作流程', desc: '正保会计网校 · 申报实操', url: 'https://www.chinaacc.com/kuaijishiwu/krky/zh20250721183323.shtml', icon: '📙', color: '#ffa726' },
+  { name: '外贸进出口会计实务', desc: 'B站 · 视频课程', url: 'https://www.bilibili.com/cheese/play/ss21226', icon: '🎬', color: '#ab47bc' },
+  { name: '出口退税实操培训', desc: '案例教学 · 手把手教', url: 'https://www.jiaoyubao.cn/news/n312676.html', icon: '🎓', color: '#66bb6a' },
+];
+const practiceCourses = [
+  { name: '制造业会计实操', desc: 'B站搜索 · 零基础入门', url: 'https://www.bilibili.com/', icon: '🎬', color: '#ec407a' },
+  { name: '工业会计实操', desc: '正保会计网校 · 系统课程', url: 'https://www.chinaacc.com/', icon: '📘', color: '#42a5f5' },
+  { name: '建账与科目设置', desc: 'Excel建完整科目余额表', url: 'https://www.bilibili.com/', icon: '📊', color: '#ffa726' },
+  { name: '成本核算实操', desc: '直接材料+人工+制造费用', url: 'https://www.bilibili.com/', icon: '🏭', color: '#ab47bc' },
+  { name: '月末报表编制', desc: 'BS/PL/CF完整流程', url: 'https://www.bilibili.com/', icon: '📑', color: '#66bb6a' },
+];
+const podcasts = [
+  { name: '小宇宙App', desc: '中文播客平台', url: 'https://www.xiaoyuzhoufm.com/', icon: '🚀', color: '#8b5cf6' },
+  { name: '商业就是这样', desc: '第一财经 · 商业解读', url: 'https://www.xiaoyuzhoufm.com/podcast/61a8b5c2c3f3da6f2b8b8b8b', icon: '📊', color: '#ef4444' },
+  { name: '疯投圈', desc: '商业投资洞察', url: 'https://www.xiaoyuzhoufm.com/podcast/6275b0a0c3f3da6f2b8b8b8b', icon: '💡', color: '#f59e0b' },
+  { name: '会计说', desc: '财会人都在听', url: 'https://www.xiaoyuzhoufm.com/', icon: '🧮', color: '#3b82f6' },
+  { name: '半途而废', desc: '职场成长方法', url: 'https://www.xiaoyuzhoufm.com/', icon: '🌱', color: '#22c55e' },
+  { name: '裂变学院', desc: '搜索"税务"相关', url: 'https://www.xiaoyuzhoufm.com/', icon: '📚', color: '#14b8a6' },
+];
+
+function renderStudy() {
+  const wrap = document.getElementById('studyContent');
+  if (studyTab === 'tax') {
+    let html = '<div class="section-title">📚 税务学习课程</div>';
+    html += taxCourses.map(c => `
+      <div class="course-item" onclick="window.open('${c.url}','_blank')">
+        <div class="cover" style="background:${c.color}20;color:${c.color};">${c.icon}</div>
+        <div class="info"><div class="name">${c.name}</div><div class="desc">${c.desc}</div></div>
+        <div class="play">▶</div>
+      </div>
+    `).join('');
+    // Checklist
+    const tasks = ['增值税法系统学习','企业所得税法','出口退税政策原理','免抵退计算方法','申报系统操作','电子税务局实操'];
+    html += '<div class="section-title" style="margin-top:16px;">✅ 学习进度</div>';
+    html += tasks.map((t,i) => {
+      const key = 'tax_' + i; const done = db.studyChecklist[key];
+      return `<div class="task-row"><div class="check ${done?'done':''}" onclick="toggleStudy('${key}')">${done?'✓':''}</div><div class="text ${done?'done':''}">${t}</div></div>`;
+    }).join('');
+    wrap.innerHTML = html;
+  } else if (studyTab === 'practice') {
+    let html = '<div class="section-title">🧮 会计实操课程</div>';
+    html += practiceCourses.map(c => `
+      <div class="course-item" onclick="window.open('${c.url}','_blank')">
+        <div class="cover" style="background:${c.color}20;color:${c.color};">${c.icon}</div>
+        <div class="info"><div class="name">${c.name}</div><div class="desc">${c.desc}</div></div>
+        <div class="play">▶</div>
+      </div>
+    `).join('');
+    const tasks = ['建立制造业科目体系','原材料采购入库分录','生产成本归集分配','完工产品成本结转','月末损益结转','编制资产负债表'];
+    html += '<div class="section-title" style="margin-top:16px;">✅ 实操进度</div>';
+    html += tasks.map((t,i) => {
+      const key = 'prac_' + i; const done = db.practiceChecklist[key];
+      return `<div class="task-row"><div class="check ${done?'done':''}" onclick="togglePractice('${key}')">${done?'✓':''}</div><div class="text ${done?'done':''}">${t}</div></div>`;
+    }).join('');
+    wrap.innerHTML = html;
+  } else if (studyTab === 'podcast') {
+    let html = '<div class="section-title">🎙️ 播客推荐</div>';
+    html += podcasts.map(p => `
+      <div class="podcast-item" onclick="window.open('${p.url}','_blank')">
+        <div class="cover" style="background:${p.color}20;color:${p.color};">${p.icon}</div>
+        <div class="info"><div class="name">${p.name}</div><div class="desc">${p.desc}</div></div>
+        <button class="play-btn">▶</button>
+      </div>
+    `).join('');
+    wrap.innerHTML = html;
+  }
+}
+function toggleStudy(key) { db.studyChecklist[key] = !db.studyChecklist[key]; saveDB(); renderStudy(); }
+function togglePractice(key) { db.practiceChecklist[key] = !db.practiceChecklist[key]; saveDB(); renderStudy(); }
+
+// ===================== English =====================
+const wordList = [
+  {w:'purchase',p:'ˈpɜːrtʃəs',m:'v.购买 n.采购',e:'I need to purchase materials.'},
+  {w:'supplier',p:'səˈplaɪər',m:'n.供应商',e:'Our supplier is reliable.'},
+  {w:'invoice',p:'ˈɪnvɔɪs',m:'n.发票',e:'Send me the invoice.'},
+  {w:'order',p:'ˈɔːrdər',m:'n.订单',e:'I placed an order.'},
+  {w:'payment',p:'ˈpeɪmənt',m:'n.付款',e:'Payment due in 30 days.'},
+  {w:'tax',p:'tæks',m:'n.税',e:'Tax is included.'},
+  {w:'cost',p:'kɔːst',m:'n.成本',e:'The cost is high.'},
+  {w:'export',p:'ˈekspɔːrt',m:'v.出口',e:'We export to Europe.'},
+  {w:'import',p:'ˈɪmpɔːrt',m:'v.进口',e:'They import coffee.'},
+  {w:'refund',p:'ˈriːfʌnd',m:'n.退款',e:'Tax refund processed.'},
+  {w:'factory',p:'ˈfæktəri',m:'n.工厂',e:'He works in a factory.'},
+  {w:'material',p:'məˈtɪriəl',m:'n.材料',e:'Raw materials cost a lot.'},
+  {w:'product',p:'ˈprɑːdʌkt',m:'n.产品',e:'This is our new product.'},
+  {w:'manager',p:'ˈmænɪdʒər',m:'n.经理',e:'Talk to the manager.'},
+  {w:'contract',p:'ˈkɑːntrækt',m:'n.合同',e:'Sign the contract.'},
+  {w:'delivery',p:'dɪˈlɪvəri',m:'n.交货',e:'Delivery on Friday.'},
+  {w:'quality',p:'ˈkwɑːləti',m:'n.质量',e:'Quality is excellent.'},
+  {w:'quantity',p:'ˈkwɑːntəti',m:'n.数量',e:'What quantity?'},
+  {w:'price',p:'praɪs',m:'n.价格',e:'Price is reasonable.'},
+  {w:'discount',p:'ˈdɪskaʊnt',m:'n.折扣',e:'Can I get a discount?'}
+];
+let wordIdx = 0;
+function renderEnglish() {
+  wordIdx = db.learnedWords.length % wordList.length;
+  const w = wordList[wordIdx];
+  document.getElementById('wordCard').innerHTML = `<div class="word">${w.w}</div><div class="phonetic">/${w.p}/</div><div class="meaning">${w.m}</div><div class="example">${w.e}</div>`;
+  document.getElementById('learnedCount').textContent = db.learnedWords.length;
+  document.getElementById('learnedList').innerHTML = db.learnedWords.slice().reverse().map(x =>
+    `<span style="font-size:12px;padding:4px 10px;background:var(--card2);border-radius:12px;color:var(--text2);">${x.w}</span>`
+  ).join('');
+}
+function nextWord() { wordIdx = (wordIdx + 1) % wordList.length; const w = wordList[wordIdx]; document.getElementById('wordCard').innerHTML = `<div class="word">${w.w}</div><div class="phonetic">/${w.p}/</div><div class="meaning">${w.m}</div><div class="example">${w.e}</div>`; }
+function markLearned() { const w = wordList[wordIdx]; if (db.learnedWords.find(x => x.w === w.w)) { toast('已学过'); return; } db.learnedWords.push({w:w.w,m:w.m,date:todayStr()}); saveDB(); toast(`已掌握 "${w.w}"`); renderEnglish(); }
+function speakWord() { const w = wordList[wordIdx]; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(w.w); u.lang = 'en-US'; u.rate = 0.8; speechSynthesis.speak(u); } }
+
+// ===================== Account =====================
+const expenseCats = ['餐饮','交通','购物','住房','医疗','娱乐','教育','日用','通讯','其他'];
+const incomeCats = ['工资','兼职','红包','理财','其他'];
+const catEmojis = {'餐饮':'🍜','交通':'🚗','购物':'🛍️','住房':'🏠','医疗':'💊','娱乐':'🎮','教育':'📖','日用':'🧴','通讯':'📱','其他':'📌','工资':'💼','兼职':'💻','红包':'🧧','理财':'📈'};
+function updateAccCats() { document.getElementById('accCategory').innerHTML = (document.getElementById('accType').value === 'expense' ? expenseCats : incomeCats).map(c => `<option value="${c}">${c}</option>`).join(''); }
+function openAccountModal(type) {
+  document.getElementById('accountModalTitle').textContent = type === 'expense' ? '记一笔支出' : '记一笔收入';
+  document.getElementById('accId').value = ''; document.getElementById('accType').value = type; updateAccCats();
+  document.getElementById('accDate').value = todayStr(); document.getElementById('accAmount').value = ''; document.getElementById('accRemark').value = '';
+  document.getElementById('accountModal').classList.add('show');
+}
+function saveAccount() {
+  const acc = { id: document.getElementById('accId').value || Date.now().toString(), date: document.getElementById('accDate').value, type: document.getElementById('accType').value, category: document.getElementById('accCategory').value, amount: parseFloat(document.getElementById('accAmount').value) || 0, remark: document.getElementById('accRemark').value.trim() };
+  if (!acc.amount || acc.amount <= 0) { toast('请输入金额'); return; }
+  const idx = db.accounts.findIndex(x => x.id === acc.id); if (idx >= 0) db.accounts[idx] = acc; else db.accounts.push(acc);
+  saveDB(); closeModal('accountModal'); renderAccount(); toast('记账成功');
+}
+function renderAccount() {
+  const curMonth = new Date().getFullYear() + '-' + String(new Date().getMonth() + 1).padStart(2, '0');
+  const mData = db.accounts.filter(a => a.date.startsWith(curMonth));
+  const income = mData.filter(a => a.type === 'income').reduce((s, a) => s + a.amount, 0);
+  const expense = mData.filter(a => a.type === 'expense').reduce((s, a) => s + a.amount, 0);
+  document.getElementById('accSummary').innerHTML = `
+    <div class="acc-stat"><div class="val" style="color:var(--orange);">¥${expense.toFixed(0)}</div><div class="lbl">支出</div></div>
+    <div class="acc-stat"><div class="val" style="color:var(--green);">¥${income.toFixed(0)}</div><div class="lbl">收入</div></div>
+    <div class="acc-stat"><div class="val" style="color:var(--pink5);">¥${(income-expense).toFixed(0)}</div><div class="lbl">结余</div></div>`;
+
+  const list = [...db.accounts].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 20);
+  const wrap = document.getElementById('accountList');
+  if (list.length === 0) { wrap.innerHTML = '<div style="color:var(--text3);font-size:13px;padding:20px;text-align:center;">暂无记录</div>'; return; }
+  wrap.innerHTML = list.map(a => `<div class="acc-row">
+    <div class="icon">${catEmojis[a.category] || '📌'}</div>
+    <div class="info"><div class="cat">${a.category}</div><div class="note">${a.date}${a.remark ? ' · ' + a.remark : ''}</div></div>
+    <div class="amt" style="color:${a.type==='income'?'var(--green)':'var(--orange)'}">${a.type==='income'?'+':'-'}¥${a.amount.toFixed(2)}</div>
+  </div>`).join('');
+}
+
+// ===================== Modal & Init =====================
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+document.querySelectorAll('.modal-overlay').forEach(o => { o.addEventListener('click', e => { if (e.target === o) o.classList.remove('show'); }); });
+
+// Init
+renderTasks();
+renderPurchase();
+renderDashPurchase();
+renderCalendar();
+renderCopper();
+renderStudy();
+renderEnglish();
+renderAccount();
+</script>
+</body>
+</html>
