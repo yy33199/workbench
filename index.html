@@ -41,7 +41,8 @@ body {
   position: fixed; top:0; left:0; bottom:0; z-index: 200;
   border-right: 1px solid var(--border);
 }
-.sidebar .avatar { font-size: 28px; margin-bottom: 16px; }
+.sidebar .avatar { font-size: 28px; margin-bottom: 4px; }
+.sidebar .avatar-name { font-size: 9px; color: var(--pink5); font-weight: 700; margin-bottom: 14px; writing-mode: vertical-rl; letter-spacing: 2px; }
 .sidebar .nav-item {
   width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
   font-size: 20px; margin-bottom: 6px; cursor: pointer; transition: all 0.2s; position: relative;
@@ -274,6 +275,7 @@ body {
 <!-- ===== Sidebar ===== -->
 <aside class="sidebar">
   <div class="avatar">🐰</div>
+  <div class="avatar-name">工作台</div>
   <div class="nav-item active" data-page="dashboard" title="首页">🏠</div>
   <div class="nav-item" data-page="plan" title="每日计划">📋</div>
   <div class="nav-item" data-page="purchase" title="采购订单">📦</div>
@@ -384,7 +386,7 @@ body {
   <div style="display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;">
     <button class="checkin-btn" style="padding:6px 12px;font-size:12px;" onclick="switchStudy('tax')" id="btnTax">税务</button>
     <button class="checkin-btn" style="padding:6px 12px;font-size:12px;background:var(--purple);" onclick="switchStudy('practice')" id="btnPractice">实操</button>
-    <button class="checkin-btn" style="padding:6px 12px;font-size:12px;background:var(--blue);" onclick="switchStudy('podcast')" id="btnPodcast">播客</button>
+    <button class="checkin-btn" style="padding:6px 12px;font-size:12px;background:var(--blue);" onclick="switchStudy('podcast')" id="btnPodcast">演讲访谈</button>
   </div>
   <div id="studyContent"></div>
 </div>
@@ -466,6 +468,18 @@ body {
     <div class="actions">
       <button class="btn-cancel" onclick="closeModal('accountModal')">取消</button>
       <button class="btn-save" onclick="saveAccount()">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="calTaskModal">
+  <div class="modal">
+    <h3 id="calTaskTitle">添加任务提醒</h3>
+    <div class="field"><label>日期</label><input type="text" id="calTaskDate" readonly style="background:var(--card2);"></div>
+    <div class="field"><label>任务内容</label><input type="text" id="calTaskInput" placeholder="这天要做什么？"></div>
+    <div class="actions">
+      <button class="btn-cancel" onclick="closeModal('calTaskModal')">取消</button>
+      <button class="btn-save" onclick="saveCalTask()">保存</button>
     </div>
   </div>
 </div>
@@ -603,7 +617,7 @@ function renderPurchase() {
     return `<div class="purchase-item">
       <div class="avatar" style="background:${getColor(o.supplier)};">${o.supplier.charAt(0)}</div>
       <div class="info"><div class="name">${o.supplier}</div><div class="date">${o.date}</div></div>
-      ${o.status === 'pending' ? `<span class="tag tag-pending" style="cursor:pointer;" onclick="markOrderDone('${o.id}')">点我录入</span>` : tag}
+      ${o.status === 'pending' ? `<button class="checkin-btn" style="padding:8px 16px;font-size:14px;font-weight:600;" onclick="markOrderDone('${o.id}')">📋 点我录入</button>` : tag}
     </div>`;
   }).join('');
 }
@@ -631,9 +645,11 @@ let calYear = new Date().getFullYear(), calMonth = new Date().getMonth();
 function navCal(dir) { calMonth += dir; if (calMonth < 0) { calYear--; calMonth = 11; } if (calMonth > 11) { calYear++; calMonth = 0; } renderCalendar(); }
 function goToday() { calYear = new Date().getFullYear(); calMonth = new Date().getMonth(); renderCalendar(); }
 
+let calSelectedDate = todayStr();
 function renderCalendar() {
   updatePresetDates(db);
   const today = todayStr();
+  if (!calSelectedDate) calSelectedDate = today;
   document.getElementById('calMonthLabel').textContent = `${calYear}年${calMonth+1}月`;
   const firstDay = new Date(calYear, calMonth, 1).getDay();
   const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
@@ -645,26 +661,57 @@ function renderCalendar() {
   for (let d = 1; d <= rem; d++) html += dayCell(calYear, calMonth === 12 ? 1 : calMonth + 2, d, true);
   document.getElementById('calDays').innerHTML = html;
 
-  // Events for today
-  const events = db.workEvents.filter(e => e.date === today && !e.done).sort((a,b) => a.date.localeCompare(b.date));
+  // Events for selected date
+  const ds = calSelectedDate;
+  const events = db.workEvents.filter(e => e.date === ds && !e.done).sort((a,b) => a.date.localeCompare(b.date));
+  const tasks = db.tasks.filter(t => t.date === ds);
   const wrap = document.getElementById('calEvents');
-  if (events.length === 0) { wrap.innerHTML = '<div style="color:var(--text3);font-size:13px;padding:10px 0;">今日无待办事项</div>'; return; }
   const colors = { repay: '#ef4444', salary: '#f59e0b', deadline: '#3b82f6', submit: '#22c55e', account: '#8b5cf6', teach: '#14b8a6' };
-  wrap.innerHTML = '<div class="section-title">📋 今日提醒</div>' + events.map(e => `
-    <div class="task-row">
-      <div class="check" style="border-color:${colors[e.type]};" onclick="toggleEvent('${e.id}')"></div>
-      <div class="text"><b>${e.name}</b> <span style="color:var(--text2);font-size:12px;">${e.remark}</span></div>
-    </div>
-  `).join('');
+  let html2 = `<div class="section-title">📋 ${ds} 的提醒</div>`;
+  if (events.length === 0 && tasks.length === 0) {
+    html2 += '<div style="color:var(--text3);font-size:13px;padding:10px 0;">这天暂无任务，点击下方按钮添加</div>';
+  } else {
+    html2 += events.map(e => `
+      <div class="task-row">
+        <div class="check" style="border-color:${colors[e.type]||'#f48fb1'};" onclick="toggleEvent('${e.id}')"></div>
+        <div class="text"><b>${e.name}</b> <span style="color:var(--text2);font-size:12px;">${e.remark}</span></div>
+      </div>
+    `).join('');
+    html2 += tasks.map(t => `
+      <div class="task-row">
+        <div class="check ${t.done ? 'done' : ''}" onclick="toggleTask('${t.id}')">${t.done ? '✓' : ''}</div>
+        <div class="text ${t.done ? 'done' : ''}">${t.text}</div>
+        <span style="cursor:pointer;color:var(--pink5);font-size:12px;" onclick="deleteCalTask('${t.id}')">删</span>
+      </div>
+    `).join('');
+  }
+  html2 += `<div class="add-btn" style="margin-top:12px;" onclick="openCalTaskModal('${ds}')">+ 给这天添加任务</div>`;
+  wrap.innerHTML = html2;
 }
 function dayCell(y, m, d, other) {
   const ds = `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-  const hasEvent = db.workEvents.some(e => e.date === ds);
+  const hasEvent = db.workEvents.some(e => e.date === ds) || db.tasks.some(t => t.date === ds);
   const isToday = ds === todayStr();
   let cls = 'cal-day'; if (other) cls += ' other'; if (isToday) cls += ' today'; if (hasEvent) cls += ' has-event';
-  return `<div class="${cls}">${d}</div>`;
+  return `<div class="${cls}" onclick="openCalTaskModal('${ds}')">${d}</div>`;
 }
 function toggleEvent(id) { const e = db.workEvents.find(x => x.id === id); if(e) { e.done = !e.done; saveDB(); renderCalendar(); } }
+function openCalTaskModal(dateStr) {
+  calSelectedDate = dateStr;
+  document.getElementById('calTaskDate').value = dateStr;
+  document.getElementById('calTaskInput').value = '';
+  document.getElementById('calTaskTitle').textContent = `添加任务 · ${dateStr}`;
+  document.getElementById('calTaskModal').classList.add('show');
+  renderCalendar();
+}
+function saveCalTask() {
+  const text = document.getElementById('calTaskInput').value.trim();
+  const date = document.getElementById('calTaskDate').value;
+  if (!text) { toast('请输入任务内容'); return; }
+  db.tasks.push({ id: Date.now().toString(), text, date, done: false });
+  saveDB(); closeModal('calTaskModal'); renderCalendar(); renderTasks(); toast('任务已添加到 ' + date);
+}
+function deleteCalTask(id) { if (!confirm('删除这条任务？')) return; db.tasks = db.tasks.filter(x => x.id !== id); saveDB(); renderCalendar(); renderTasks(); }
 
 // ===================== Copper =====================
 function renderCopper() {
@@ -733,26 +780,26 @@ function switchStudy(tab) {
 }
 
 const taxCourses = [
-  { name: '生产企业出口退税计算', desc: '高顿教育 · 完整账务处理', url: 'https://www.gaodun.com/shiwu/1008222.html', icon: '📖', color: '#ec407a' },
-  { name: '出口退税操作攻略', desc: '正保会计网校 · 政策法规', url: 'https://www.chinaacc.com/kuaijishiwu/zzjn/su20240129142310.shtml', icon: '📘', color: '#42a5f5' },
-  { name: '电子税务局操作流程', desc: '正保会计网校 · 申报实操', url: 'https://www.chinaacc.com/kuaijishiwu/krky/zh20250721183323.shtml', icon: '📙', color: '#ffa726' },
-  { name: '外贸进出口会计实务', desc: 'B站 · 视频课程', url: 'https://www.bilibili.com/cheese/play/ss21226', icon: '🎬', color: '#ab47bc' },
-  { name: '出口退税实操培训', desc: '案例教学 · 手把手教', url: 'https://www.jiaoyubao.cn/news/n312676.html', icon: '🎓', color: '#66bb6a' },
+  { name: '生产企业出口退税计算', desc: 'B站 · 完整账务处理', url: 'https://search.bilibili.com/all?keyword=%E7%94%9F%E4%BA%A7%E4%BC%81%E4%B8%9A%E5%87%BA%E5%8F%A3%E9%80%80%E7%A8%8E%E8%AE%A1%E7%AE%97', icon: '📖', color: '#ec407a' },
+  { name: '出口退税操作攻略', desc: 'B站 · 政策法规详解', url: 'https://search.bilibili.com/all?keyword=%E5%87%BA%E5%8F%A3%E9%80%80%E7%A8%8E%E6%93%8D%E4%BD%9C%E6%94%BB%E7%95%A5', icon: '📘', color: '#42a5f5' },
+  { name: '电子税务局操作流程', desc: 'B站 · 申报实操演示', url: 'https://search.bilibili.com/all?keyword=%E7%94%B5%E5%AD%90%E7%A8%8E%E5%8A%A1%E5%B1%80%E6%93%8D%E4%BD%9C%E6%B5%81%E7%A8%8B', icon: '📙', color: '#ffa726' },
+  { name: '外贸进出口会计实务', desc: 'B站 · 视频课程', url: 'https://search.bilibili.com/all?keyword=%E5%A4%96%E8%B4%B8%E8%BF%9B%E5%87%BA%E5%8F%A3%E4%BC%9A%E8%AE%A1%E5%AE%9E%E5%8A%A1', icon: '🎬', color: '#ab47bc' },
+  { name: '出口退税实操培训', desc: 'B站 · 案例手把手教', url: 'https://search.bilibili.com/all?keyword=%E5%87%BA%E5%8F%A3%E9%80%80%E7%A8%8E%E5%AE%9E%E6%93%8D%E5%9F%B9%E8%AE%AD', icon: '🎓', color: '#66bb6a' },
 ];
 const practiceCourses = [
-  { name: '制造业会计实操', desc: 'B站搜索 · 零基础入门', url: 'https://www.bilibili.com/', icon: '🎬', color: '#ec407a' },
-  { name: '工业会计实操', desc: '正保会计网校 · 系统课程', url: 'https://www.chinaacc.com/', icon: '📘', color: '#42a5f5' },
-  { name: '建账与科目设置', desc: 'Excel建完整科目余额表', url: 'https://www.bilibili.com/', icon: '📊', color: '#ffa726' },
-  { name: '成本核算实操', desc: '直接材料+人工+制造费用', url: 'https://www.bilibili.com/', icon: '🏭', color: '#ab47bc' },
-  { name: '月末报表编制', desc: 'BS/PL/CF完整流程', url: 'https://www.bilibili.com/', icon: '📑', color: '#66bb6a' },
+  { name: '制造业会计实操', desc: 'B站 · 零基础入门', url: 'https://search.bilibili.com/all?keyword=%E5%88%B6%E9%80%A0%E4%B8%9A%E4%BC%9A%E8%AE%A1%E5%AE%9E%E6%93%8D', icon: '🎬', color: '#ec407a' },
+  { name: '工业会计实操', desc: 'B站 · 系统课程', url: 'https://search.bilibili.com/all?keyword=%E5%B7%A5%E4%B8%9A%E4%BC%9A%E8%AE%A1%E5%AE%9E%E6%93%8D', icon: '📘', color: '#42a5f5' },
+  { name: '建账与科目设置', desc: 'B站 · Excel建科目余额表', url: 'https://search.bilibili.com/all?keyword=%E5%BB%BA%E8%B4%A6%E4%B8%8E%E7%A7%91%E7%9B%AE%E8%AE%BE%E7%BD%AE', icon: '📊', color: '#ffa726' },
+  { name: '成本核算实操', desc: 'B站 · 材料+人工+制造费用', url: 'https://search.bilibili.com/all?keyword=%E6%88%90%E6%9C%AC%E6%A0%B8%E7%AE%97%E5%AE%9E%E6%93%8D', icon: '🏭', color: '#ab47bc' },
+  { name: '月末报表编制', desc: 'B站 · BS/PL/CF完整流程', url: 'https://search.bilibili.com/all?keyword=%E6%9C%88%E6%9C%AB%E6%8A%A5%E8%A1%A8%E7%BC%96%E5%88%B6', icon: '📑', color: '#66bb6a' },
 ];
 const podcasts = [
-  { name: '小宇宙App', desc: '中文播客平台', url: 'https://www.xiaoyuzhoufm.com/', icon: '🚀', color: '#8b5cf6' },
-  { name: '商业就是这样', desc: '第一财经 · 商业解读', url: 'https://www.xiaoyuzhoufm.com/podcast/61a8b5c2c3f3da6f2b8b8b8b', icon: '📊', color: '#ef4444' },
-  { name: '疯投圈', desc: '商业投资洞察', url: 'https://www.xiaoyuzhoufm.com/podcast/6275b0a0c3f3da6f2b8b8b8b', icon: '💡', color: '#f59e0b' },
-  { name: '会计说', desc: '财会人都在听', url: 'https://www.xiaoyuzhoufm.com/', icon: '🧮', color: '#3b82f6' },
-  { name: '半途而废', desc: '职场成长方法', url: 'https://www.xiaoyuzhoufm.com/', icon: '🌱', color: '#22c55e' },
-  { name: '裂变学院', desc: '搜索"税务"相关', url: 'https://www.xiaoyuzhoufm.com/', icon: '📚', color: '#14b8a6' },
+  { name: '鲁豫有约', desc: 'B站 · 经典访谈对话', url: 'https://search.bilibili.com/all?keyword=%E9%B2%81%E8%B1%AB%E6%9C%89%E7%BA%A6', icon: '🎤', color: '#8b5cf6' },
+  { name: 'TED演讲', desc: 'B站 · 励志演讲合集', url: 'https://search.bilibili.com/all?keyword=TED%E6%BC%94%E8%AE%B2', icon: '🎙️', color: '#ef4444' },
+  { name: '杨澜访谈录', desc: 'B站 · 深度人物访谈', url: 'https://search.bilibili.com/all?keyword=%E6%9D%A8%E6%BE%9C%E8%AE%BF%E8%B0%88%E5%BD%95', icon: '💡', color: '#f59e0b' },
+  { name: '圆桌派', desc: 'B站 · 窦文涛对话节目', url: 'https://search.bilibili.com/all?keyword=%E5%9C%86%E6%A1%8C%E6%B4%BE', icon: '🪑', color: '#3b82f6' },
+  { name: '十三邀', desc: 'B站 · 许知远访谈', url: 'https://search.bilibili.com/all?keyword=%E5%8D%81%E4%B8%89%E9%82%80', icon: '🌱', color: '#22c55e' },
+  { name: '名人演讲合集', desc: 'B站 · 商业领袖演讲', url: 'https://search.bilibili.com/all?keyword=%E5%90%8D%E4%BA%BA%E6%BC%94%E8%AE%B2%E5%90%88%E9%9B%86', icon: '📚', color: '#14b8a6' },
 ];
 
 function renderStudy() {
@@ -791,7 +838,7 @@ function renderStudy() {
     }).join('');
     wrap.innerHTML = html;
   } else if (studyTab === 'podcast') {
-    let html = '<div class="section-title">🎙️ 播客推荐</div>';
+    let html = '<div class="section-title">🎙️ 演讲 / 访谈 / 对话</div>';
     html += podcasts.map(p => `
       <div class="podcast-item" onclick="window.open('${p.url}','_blank')">
         <div class="cover" style="background:${p.color}20;color:${p.color};">${p.icon}</div>
