@@ -10,13 +10,12 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <meta name="mobile-web-app-capable" content="yes">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
 <title>我的工作台</title>
 <style>
 :root {
   --pink1: #fce4ec; --pink2: #f8bbd9; --pink3: #f48fb1; --pink4: #ec407a; --pink5: #d81b60;
-  --bg: #fff0f5; --card: #ffffff; --card2: #fff5f8;
-  --text: #4a4a4a; --text2: #888; --text3: #bbb;
+  --bg: #fff0f5; --card: #ffffff; --card2: #fff5f8; --bg2: #fff5f8;
+  --text: #4a4a4a; --text1: #4a4a4a; --text2: #888; --text3: #bbb;
   --border: #ffe0ec; --shadow: rgba(236,64,122,0.08);
   --green: #66bb6a; --green-bg: #e8f5e9;
   --blue: #42a5f5; --blue-bg: #e3f2fd;
@@ -419,7 +418,6 @@ body {
     <button class="checkin-btn" style="flex:1;background:var(--text3);" id="enTabSentence" onclick="switchEnTab('sentence')">📝 句子</button>
   </div>
   <div id="enWordSection">
-    <div class="level-tabs" id="enLevelTabs"></div>
     <div class="word-card" id="wordCard"></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;">
       <button class="checkin-btn" style="background:var(--pink5);" onclick="nextWord()">▶ 下一个</button>
@@ -583,11 +581,11 @@ body {
 const DB_KEY = 'wb_pink_v1';
 let db = loadDB();
 function loadDB() {
-  try { const r = localStorage.getItem(DB_KEY); if (r) return JSON.parse(r); } catch(e) {}
+  try { const r = localStorage.getItem(DB_KEY); if (r) { const d = JSON.parse(r); if (!d.learnedKorean) d.learnedKorean = []; if (!d.learnedEnSentences) d.learnedEnSentences = []; if (!d.learnedKoSentences) d.learnedKoSentences = []; return d; } } catch(e) {}
   return initDB();
 }
 function initDB() {
-  const d = { orders:[], accounts:[], learnedWords:[], studyChecklist:{}, practiceChecklist:{}, copperRecords:[], workEvents:[], tasks:[], checkinDate:'' };
+  const d = { orders:[], accounts:[], learnedWords:[], learnedKorean:[], learnedEnSentences:[], learnedKoSentences:[], studyChecklist:{}, practiceChecklist:{}, copperRecords:[], workEvents:[], tasks:[], checkinDate:'' };
   const now = new Date(), y = now.getFullYear();
   d.workEvents = [
     {id:'e1',name:'公司还款',date:`${y}-08-10`,type:'repay',remark:'',done:false,isPreset:true,rule:'monthly:10'},
@@ -948,24 +946,7 @@ function toggleStudy(key) { db.studyChecklist[key] = !db.studyChecklist[key]; sa
 function togglePractice(key) { db.practiceChecklist[key] = !db.practiceChecklist[key]; saveDB(); renderStudy(); }
 
 // ===================== English =====================
-// ===== 英语级别定义 =====
-const EN_LEVELS = [
-  { id: 'basic1', name: '字母与数字', emoji: '🔤' },
-  { id: 'basic2', name: '日常问候', emoji: '👋' },
-  { id: 'basic3', name: '颜色与形状', emoji: '🎨' },
-  { id: 'elem1', name: '家庭与人物', emoji: '👨‍👩‍👧‍👦' },
-  { id: 'elem2', name: '食物与饮料', emoji: '🍔' },
-  { id: 'elem3', name: '时间与日期', emoji: '📅' },
-  { id: 'inter1', name: '工作与商务', emoji: '💼' },
-  { id: 'inter2', name: '旅行与交通', emoji: '✈️' },
-  { id: 'inter3', name: '健康与身体', emoji: '🏃' },
-  { id: 'upper1', name: '情感与观点', emoji: '💭' },
-  { id: 'upper2', name: '科技与媒体', emoji: '💻' },
-  { id: 'adv1', name: '学术词汇', emoji: '📚' },
-  { id: 'adv2', name: '雅思核心', emoji: '🎯' },
-];
-
-// ===== 英语词汇数据 =====
+// 英语词汇数据（全部混合，不分级别）
 const wordList = [
   // basic1: 字母与数字 (8词)
   {w:'letter',p:'ˈletər',m:'字母；信件',e:'There are 26 letters in the English alphabet.',level:'basic1'},
@@ -1210,26 +1191,16 @@ const wordList = [
 ];
 
 // ===== 英语函数 =====
-let enLevel = 'basic1';
 let enWordIdx = 0;
 
 function renderEnglish() {
-  const tabs = document.getElementById('enLevelTabs');
-  tabs.innerHTML = EN_LEVELS.map(l => {
-    const wordsInLevel = wordList.filter(w => w.level === l.id);
-    const learned = db.learnedWords.filter(x => wordsInLevel.some(w => w.w === x.w));
-    return `<span class="level-tab ${l.id === enLevel ? 'active' : ''}" onclick="switchEnLevel('${l.id}')">${l.emoji} ${l.name} <span class="count">${learned.length}/${wordsInLevel.length}</span></span>`;
-  }).join('');
+  if (wordList.length === 0) { document.getElementById('wordCard').innerHTML = '<div style="color:var(--text3);padding:20px;">暂无词汇</div>'; return; }
 
-  const currentWords = wordList.filter(w => w.level === enLevel);
-  if (currentWords.length === 0) { document.getElementById('wordCard').innerHTML = '<div style="color:var(--text3);padding:20px;">暂无词汇</div>'; return; }
-
-  enWordIdx = enWordIdx % currentWords.length;
-  const w = currentWords[enWordIdx];
-  const levelInfo = EN_LEVELS.find(l=>l.id===enLevel);
+  enWordIdx = enWordIdx % wordList.length;
+  const w = wordList[enWordIdx];
 
   document.getElementById('wordCard').innerHTML = `
-    <div class="level-badge">${levelInfo.emoji} ${levelInfo.name}</div>
+    <div class="level-badge">📖 词汇混合练习 · ${enWordIdx + 1}/${wordList.length}</div>
     <div class="word">${w.w}</div>
     <div class="phonetic">/${w.p}/</div>
     <div class="meaning">${w.m}</div>
@@ -1242,30 +1213,25 @@ function renderEnglish() {
   ).join('');
 }
 
-function switchEnLevel(levelId) { enLevel = levelId; enWordIdx = 0; renderEnglish(); }
-
 function nextWord() {
-  const currentWords = wordList.filter(w => w.level === enLevel);
-  if (currentWords.length === 0) return;
-  enWordIdx = (enWordIdx + 1) % currentWords.length;
+  if (wordList.length === 0) return;
+  enWordIdx = (enWordIdx + 1) % wordList.length;
   renderEnglish();
 }
 
 function markLearned() {
-  const currentWords = wordList.filter(w => w.level === enLevel);
-  if (currentWords.length === 0) return;
-  const w = currentWords[enWordIdx];
+  if (wordList.length === 0) return;
+  const w = wordList[enWordIdx];
   if (db.learnedWords.find(x => x.w === w.w)) { toast('已学过'); return; }
-  db.learnedWords.push({w:w.w, m:w.m, level:w.level, date:todayStr()});
+  db.learnedWords.push({w:w.w, m:w.m, date:todayStr()});
   saveDB();
   toast(`已掌握 "${w.w}"`);
   nextWord();
 }
 
 function speakWord() {
-  const currentWords = wordList.filter(w => w.level === enLevel);
-  if (currentWords.length === 0) return;
-  const w = currentWords[enWordIdx];
+  if (wordList.length === 0) return;
+  const w = wordList[enWordIdx];
   if ('speechSynthesis' in window) {
     const u = new SpeechSynthesisUtterance(w.w);
     u.lang = 'en-US'; u.rate = 0.8;
@@ -1279,9 +1245,8 @@ function speakWord() {
 }
 
 function startDictation() {
-  const currentWords = wordList.filter(w => w.level === enLevel);
-  if (currentWords.length === 0) return;
-  const w = currentWords[enWordIdx];
+  if (wordList.length === 0) return;
+  const w = wordList[enWordIdx];
   document.getElementById('dictationTitle').textContent = '✍️ 英语默写';
   document.getElementById('dictationWord').value = w.w;
   document.getElementById('dictationLang').value = 'en-US';
@@ -1506,10 +1471,7 @@ function closeDictation() {
 }
 
 // ============================================================
-// sentences.js — 英语/韩语句子模块
-// 注意：需要在 initDB() 中添加：
-// learnedEnSentences: [],
-// learnedKoSentences: [],
+// 英语/韩语句子模块
 // ============================================================
 
 // ============================================================
